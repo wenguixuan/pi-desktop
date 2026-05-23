@@ -128,6 +128,15 @@ export function useKeyboardShortcuts(): void {
       return false; // prevent default
     });
 
+    // Cmd/Ctrl + Enter: Submit prompt (alternative to Enter)
+    // Focuses the input if not already focused; if the textarea is already
+    // focused, the local InputArea keydown handler catches this and submits.
+    mousetrap.bind(["mod+enter"], () => {
+      handleFocusInput();
+      // Don't return false — let the event propagate to the textarea so its
+      // local Cmd/Ctrl+Enter handler can submit the current text.
+    });
+
     // Cmd/Ctrl + Shift + F: Toggle session search
     mousetrap.bind(["mod+shift+f"], () => {
       handleToggleSearch();

@@ -100,6 +100,7 @@ describe("useKeyboardShortcuts", () => {
     const { unmount } = renderHook(() => useKeyboardShortcuts());
     const expectedBindings = [
       "mod+k",
+      "mod+enter",
       "mod+shift+f",
       "mod+,",
       "esc",
@@ -128,6 +129,19 @@ describe("shortcut actions", () => {
     renderHook(() => useKeyboardShortcuts());
     const callbacks = getBoundCallbacks();
     const cb = callbacks.get("mod+k");
+    expect(cb).toBeDefined();
+
+    cb!();
+    expect(useUiStore.getState().inputFocusRequest).toBe(1);
+
+    cb!();
+    expect(useUiStore.getState().inputFocusRequest).toBe(2);
+  });
+
+  it("mod+enter calls requestInputFocus", () => {
+    renderHook(() => useKeyboardShortcuts());
+    const callbacks = getBoundCallbacks();
+    const cb = callbacks.get("mod+enter");
     expect(cb).toBeDefined();
 
     cb!();

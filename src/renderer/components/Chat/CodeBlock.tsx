@@ -30,7 +30,8 @@ export function CodeBlock({ code, language }: CodeBlockProps): React.ReactElemen
         <span className="text-xs text-gray-400">{language ?? 'code'}</span>
         <button
           onClick={handleCopy}
-          className="text-xs text-gray-400 hover:text-white transition-colors"
+          className="text-xs text-gray-400 hover:text-white transition-colors min-h-[24px]"
+          aria-label={copied ? 'Copied' : 'Copy code'}
         >
           {copied ? 'Copied!' : 'Copy'}
         </button>

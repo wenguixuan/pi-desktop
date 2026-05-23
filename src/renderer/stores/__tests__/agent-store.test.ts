@@ -11,7 +11,6 @@
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { useAgentStore } from "../agent-store";
-import type { ForwardedAgentEvent } from "../../../main/agent/session-bridge";
 
 // Helper to get fresh store state
 function getStore() {
@@ -295,7 +294,7 @@ describe("useAgentStore", () => {
         },
       });
 
-      expect(getStore().messages[0].content).toBe("Hel lo world");
+      expect(getStore().messages[0].content).toBe("Hello world");
     });
 
     it("creates a new assistant message when there is none and delta arrives", () => {

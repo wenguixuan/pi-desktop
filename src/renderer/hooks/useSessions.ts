@@ -3,6 +3,9 @@ import { useSessionStore } from '../stores/session-store'
 
 /**
  * Hook for session management operations.
+ *
+ * Extracts data from the IPC result discriminated union ({ ok, sessions, error })
+ * and updates the session store accordingly.
  */
 export function useSessions() {
   const { sessions, activeSessionId, isLoading, setSessions, setActiveSessionId, setIsLoading } = useSessionStore()
@@ -10,10 +13,14 @@ export function useSessions() {
   const loadSessions = useCallback(async () => {
     setIsLoading(true)
     try {
-      const list = await window.electronAPI.session.listSessions()
-      setSessions(list)
+      const result = await window.electronAPI.session.listSessions()
+      if (result.ok && result.sessions) {
+        setSessions(result.sessions)
+      } else {
+        setSessions([])
+      }
     } catch {
-      // Sessions may not be available yet
+      setSessions([])
     } finally {
       setIsLoading(false)
     }
@@ -25,9 +32,12 @@ export function useSessions() {
 
   const openSession = useCallback(async (path: string) => {
     try {
-      const id = await window.electronAPI.session.openSession(path)
-      setActiveSessionId(id)
-      return id
+      const result = await window.electronAPI.session.openSession(path)
+      if (result.ok && result.sessionId) {
+        setActiveSessionId(result.sessionId)
+        return result.sessionId
+      }
+      return null
     } catch {
       return null
     }
@@ -35,9 +45,12 @@ export function useSessions() {
 
   const forkSession = useCallback(async (entryId: string) => {
     try {
-      const id = await window.electronAPI.session.forkSession(entryId)
-      setActiveSessionId(id)
-      return id
+      const result = await window.electronAPI.session.forkSession(entryId)
+      if (result.ok && result.sessionId) {
+        setActiveSessionId(result.sessionId)
+        return result.sessionId
+      }
+      return null
     } catch {
       return null
     }

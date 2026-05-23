@@ -44,12 +44,6 @@ const electronAPI = {
       error?: string;
     }> => ipcRenderer.invoke("agent:getModels"),
 
-    getAvailableModels: (): Promise<{
-      ok: boolean;
-      models?: Array<{ id: string; name: string; provider: string; fullId: string }>;
-      error?: string;
-    }> => ipcRenderer.invoke("agent:getAvailableModels"),
-
     setModel: (
       sessionId: string,
       modelId: string,
@@ -70,6 +64,9 @@ const electronAPI = {
 
     dispose: (sessionId: string): Promise<{ ok: boolean; error?: string }> =>
       ipcRenderer.invoke("agent:dispose", sessionId),
+
+    getBaseCwd: (): Promise<{ ok: boolean; cwd?: string; error?: string }> =>
+      ipcRenderer.invoke("agent:getBaseCwd"),
 
     /** Subscribe to streaming agent events from the main process */
     onAgentEvent: (
@@ -96,15 +93,38 @@ const electronAPI = {
 
   // ── Session channels ──
   session: {
-    listSessions: () => ipcRenderer.invoke("session:listSessions"),
-    openSession: (path: string) =>
-      ipcRenderer.invoke("session:openSession", path),
-    forkSession: (entryId: string) =>
-      ipcRenderer.invoke("session:forkSession", entryId),
-    deleteSession: (path: string) =>
+    listSessions: (): Promise<{
+      ok: boolean;
+      sessions?: Array<{
+        id: string;
+        name: string;
+        path: string;
+        lastModified: number;
+        messageCount: number;
+      }>;
+      error?: string;
+    }> => ipcRenderer.invoke("session:listSessions"),
+
+    openSession: (path: string): Promise<{
+      ok: boolean;
+      sessionId?: string;
+      error?: string;
+    }> => ipcRenderer.invoke("session:openSession", path),
+
+    forkSession: (entryId: string): Promise<{
+      ok: boolean;
+      sessionId?: string;
+      error?: string;
+    }> => ipcRenderer.invoke("session:forkSession", entryId),
+
+    deleteSession: (path: string): Promise<{ ok: boolean; error?: string }> =>
       ipcRenderer.invoke("session:deleteSession", path),
-    getSessionTree: (sessionId: string) =>
-      ipcRenderer.invoke("session:getSessionTree", sessionId),
+
+    getSessionTree: (sessionId: string): Promise<{
+      ok: boolean;
+      tree?: unknown;
+      error?: string;
+    }> => ipcRenderer.invoke("session:getSessionTree", sessionId),
   },
 
   // ── Settings channels ──

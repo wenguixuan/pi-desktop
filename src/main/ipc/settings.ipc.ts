@@ -6,9 +6,12 @@ import { SettingsService } from '../services/settings'
  *
  * Architecture: Adapter pattern — IPC handlers bridge Electron's dialog API
  * and the SettingsService to the renderer process.
+ *
+ * @param settingsPath Optional custom path for the settings file.
+ *                     Defaults to ~/.pi/pi-desktop/settings.json.
  */
-export function registerSettingsIpc(): void {
-  const settingsService = new SettingsService()
+export function registerSettingsIpc(settingsPath?: string): void {
+  const settingsService = new SettingsService(settingsPath)
 
   ipcMain.handle('settings:getSettings', async () => {
     return settingsService.getSettings()

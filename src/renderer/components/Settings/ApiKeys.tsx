@@ -53,6 +53,12 @@ export function ApiKeys(): React.ReactElement {
     setEditValue('')
   }, [])
 
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      handleCancel()
+    }
+  }, [handleCancel])
+
   const toggleShowKey = useCallback((providerId: string) => {
     setShowKey((prev) => ({ ...prev, [providerId]: !prev[providerId] }))
   }, [])
@@ -85,6 +91,7 @@ export function ApiKeys(): React.ReactElement {
                     type={showKey[provider.id] ? 'text' : 'password'}
                     value={editValue}
                     onChange={(e) => setEditValue(e.target.value)}
+                    onKeyDown={handleKeyDown}
                     placeholder={provider.keyEnv}
                     className="flex-1 text-sm bg-pi-surface-alt border border-pi-border rounded px-2 py-1.5 text-pi-text placeholder-pi-text-muted outline-none focus:border-pi-accent"
                     autoFocus

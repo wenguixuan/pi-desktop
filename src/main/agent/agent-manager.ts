@@ -23,15 +23,88 @@ export class AgentManager {
   private modelRegistry: ModelRegistry
   private baseCwd: string
 
-  constructor(cwd: string) {
+  constructor(cwd: string, customAuthStorage?: AuthStorage) {
     this.baseCwd = cwd
-    this.authStorage = AuthStorage.create()
+    this.authStorage = customAuthStorage ?? AuthStorage.create()
     this.modelRegistry = ModelRegistry.create(this.authStorage)
   }
 
-  async createSession(options?: { cwd?: string; modelId?: string }): Promise<string> {
+  /** Get the base working directory */
+  getBaseCwd(): string {
+    return this.baseCwd
+  }
+
+  /**
+   * Create a new agent session.
+   * @param options Optional configuration for the session
+   * @param options.cwd Working directory (defaults to base cwd)
+   * @param options.modelId Optional model ID to use
+   * @param options.customSessionManager Optional pre-configured SessionManager for persisted sessions
+   */
+  async createSession(options?: {
+    cwd?: string;
+    modelId?: string;
+    customSessionManager?: SessionManager;
+  }): Promise<string> {
     const cwd = options?.cwd ?? this.baseCwd
-    const sessionManager = SessionManager.inMemory()
+    const sessionManager = options?.customSessionManager ?? SessionManager.inMemory()
+    const settingsManager = SettingsManager.create(cwd)
+    const agentDir = getAgentDir()
+    const loader = new DefaultResourceLoader({ cwd, agentDir, settingsManager })
+    await loader.reload()
+
+    const { session } = await createAgentSession({
+      cwd,
+      agentDir,
+      authStorage: this.authStorage,
+      modelRegistry: this.modelRegistry,
+      sessionManager,
+      settingsManager,
+      resourceLoader: loader,
+    })
+
+    this.sessions.set(session.sessionId, session)
+    const bridge = new SessionBridge(session.sessionId, session)
+    this.bridges.set(session.sessionId, bridge)
+    return session.sessionId
+  }
+
+  /**
+   * Open an existing session from a session file path.
+   * Uses SessionManager.open() to load the persisted session,
+   * then creates an AgentSession with the loaded session manager.
+   */
+  async openSession(path: string): Promise<string> {
+    const cwd = this.baseCwd
+    const sessionManager = SessionManager.open(path, undefined, cwd)
+    const settingsManager = SettingsManager.create(cwd)
+    const agentDir = getAgentDir()
+    const loader = new DefaultResourceLoader({ cwd, agentDir, settingsManager })
+    await loader.reload()
+
+    const { session } = await createAgentSession({
+      cwd,
+      agentDir,
+      authStorage: this.authStorage,
+      modelRegistry: this.modelRegistry,
+      sessionManager,
+      settingsManager,
+      resourceLoader: loader,
+    })
+
+    this.sessions.set(session.sessionId, session)
+    const bridge = new SessionBridge(session.sessionId, session)
+    this.bridges.set(session.sessionId, bridge)
+    return session.sessionId
+  }
+
+  /**
+   * Fork a session from a session file path into the current project.
+   * Creates a new persisted session that shares the source session's history.
+   */
+  async forkSession(sourcePath: string): Promise<string> {
+    const cwd = this.baseCwd
+    const sessionManager = SessionManager.forkFrom(sourcePath, cwd)
     const settingsManager = SettingsManager.create(cwd)
     const agentDir = getAgentDir()
     const loader = new DefaultResourceLoader({ cwd, agentDir, settingsManager })

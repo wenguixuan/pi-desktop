@@ -116,6 +116,10 @@ export function registerAgentIpc(agentManager: AgentManager): void {
     },
   );
 
+  ipcMain.handle("agent:getBaseCwd", async () => {
+    return { ok: true as const, cwd: agentManager.getBaseCwd() };
+  });
+
   ipcMain.handle(
     "agent:dispose",
     async (_event, sessionId: string) => {

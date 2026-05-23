@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import * as Tooltip from "@radix-ui/react-tooltip";
 import { useTheme } from "./hooks/useTheme";
 import { Sidebar } from "./components/Layout/Sidebar";
 import { Header } from "./components/Layout/Header";
@@ -30,31 +31,22 @@ export default function App(): React.ReactElement {
     init();
   }, []);
 
-  // Wire up settings dialog visibility
   const isSettingsOpen = useSettingsStore((s) => s.isSettingsOpen);
-  const setIsSettingsOpen = useSettingsStore((s) => s.setIsSettingsOpen);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
-      <Sidebar />
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <Header />
-        <main className="flex-1 overflow-hidden">
-          <ChatView />
-        </main>
-        <StatusBar />
+    <Tooltip.Provider delayDuration={500} skipDelayDuration={200}>
+      <div className="flex h-screen w-screen overflow-hidden bg-pi-surface text-pi-text">
+        <Sidebar />
+        <div className="flex flex-1 flex-col overflow-hidden">
+          <Header />
+          <main className="flex-1 overflow-hidden">
+            <ChatView />
+          </main>
+          <StatusBar />
+        </div>
+
+        {isSettingsOpen && <SettingsDialog />}
       </div>
-      <div className="fixed bottom-4 right-4 z-50">
-        <button
-          type="button"
-          onClick={() => setIsSettingsOpen(true)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-800 text-white shadow-lg hover:bg-gray-700 dark:bg-gray-200 dark:text-gray-900 dark:hover:bg-gray-300"
-          title="Settings"
-        >
-          <span className="text-lg">⚙</span>
-        </button>
-      </div>
-      {isSettingsOpen && <SettingsDialog />}
-    </div>
+    </Tooltip.Provider>
   );
 }

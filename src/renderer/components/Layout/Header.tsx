@@ -1,12 +1,36 @@
+import * as Select from '@radix-ui/react-select'
 import { useUiStore } from '../../stores/ui-store'
 import { useAgentStore } from '../../stores/agent-store'
 import { useSettingsStore } from '../../stores/settings-store'
+
+/**
+ * ChevronDown — small chevron icon for the select trigger.
+ */
+function ChevronDown(): React.ReactElement {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  )
+}
+
+/**
+ * CheckIcon — checkmark for selected items.
+ */
+function CheckIcon(): React.ReactElement {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M20 6L9 17l-5-5" />
+    </svg>
+  )
+}
 
 /**
  * Header — top bar with sidebar toggle, model selector, and window controls area.
  *
  * Architecture: Contains the drag region for the frameless window.
  * Model selector is functional and updates the session's active model.
+ * Uses Radix Select for accessible dropdown behavior.
  */
 export function Header(): React.ReactElement {
   const { toggleSidebar } = useUiStore()
@@ -42,18 +66,36 @@ export function Header(): React.ReactElement {
 
       <div className="flex items-center gap-2 no-drag">
         {availableModels.length > 0 && (
-          <select
-            value={currentModelId ?? ''}
-            onChange={(e) => handleModelChange(e.target.value)}
-            className="text-xs bg-pi-surface-alt border border-pi-border rounded px-2 py-1 text-pi-text max-w-[200px]"
-            title="Select model"
-          >
-            {availableModels.map((model) => (
-              <option key={model.id} value={model.id}>
-                {model.name}
-              </option>
-            ))}
-          </select>
+          <Select.Root value={currentModelId ?? ''} onValueChange={handleModelChange}>
+            <Select.Trigger
+              className="inline-flex items-center justify-between gap-2 text-xs bg-pi-surface-alt border border-pi-border rounded px-2 py-1 text-pi-text min-w-[140px] max-w-[200px] data-[placeholder]:text-pi-text-muted"
+              aria-label="Select model"
+            >
+              <Select.Value placeholder="Select model..." />
+              <Select.Icon>
+                <ChevronDown />
+              </Select.Icon>
+            </Select.Trigger>
+
+            <Select.Portal>
+              <Select.Content className="z-50 rounded-md bg-pi-surface border border-pi-border shadow-lg overflow-hidden">
+                <Select.Viewport className="p-1">
+                  {availableModels.map((model) => (
+                    <Select.Item
+                      key={model.id}
+                      value={model.id}
+                      className="relative flex items-center pl-6 pr-8 py-1.5 text-xs text-pi-text rounded-sm cursor-pointer outline-none hover:bg-pi-accent-subtle/30 data-[highlighted]:bg-pi-accent-subtle/30 data-[state=checked]:text-pi-accent"
+                    >
+                      <Select.ItemIndicator className="absolute left-1 inline-flex items-center">
+                        <CheckIcon />
+                      </Select.ItemIndicator>
+                      <Select.ItemText>{model.name}</Select.ItemText>
+                    </Select.Item>
+                  ))}
+                </Select.Viewport>
+              </Select.Content>
+            </Select.Portal>
+          </Select.Root>
         )}
 
         {/* Settings button */}

@@ -52,7 +52,7 @@ app.whenReady().then(() => {
 
   // Register IPC handlers with the AgentManager instance
   registerAgentIpc(agentManager);
-  registerSessionIpc();
+  registerSessionIpc(agentManager);
   registerSettingsIpc();
   registerFileIpc();
 

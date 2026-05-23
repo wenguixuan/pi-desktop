@@ -27,25 +27,31 @@ export class ModelProvider {
   /** Get all known models with their auth status */
   getAllModels(): ModelDescriptor[] {
     const all = this.modelRegistry.getAll();
-    return all.map((m) => ({
-      id: m.id,
-      name: m.name || m.id,
-      provider: m.provider || "unknown",
-      fullId: `${m.provider}:${m.id}`,
-      hasAuth: this.modelRegistry.hasConfiguredAuth(m),
-    }));
+    return all.map((m) => {
+      const provider = m.provider || "unknown";
+      return {
+        id: m.id,
+        name: m.name || m.id,
+        provider,
+        fullId: `${provider}:${m.id}`,
+        hasAuth: this.modelRegistry.hasConfiguredAuth(m),
+      };
+    });
   }
 
   /** Get only models that have API keys configured */
   async getAvailableModels(): Promise<ModelDescriptor[]> {
     const available = await this.modelRegistry.getAvailable();
-    return available.map((m) => ({
-      id: m.id,
-      name: m.name || m.id,
-      provider: m.provider || "unknown",
-      fullId: `${m.provider}:${m.id}`,
-      hasAuth: true,
-    }));
+    return available.map((m) => {
+      const provider = m.provider || "unknown";
+      return {
+        id: m.id,
+        name: m.name || m.id,
+        provider,
+        fullId: `${provider}:${m.id}`,
+        hasAuth: true,
+      };
+    });
   }
 
   /** Set a runtime API key (not persisted to disk) */

@@ -5,22 +5,139 @@
 /* ── Pi Desktop Theme Variables ── */
 
 :root {
-  /* Light theme (default) */
-  --pi-surface: #ffffff;
+  /* ── Surface hierarchy ── */
+  --pi-surface-base: #ffffff;
+  --pi-surface-raised: #fafafa;
   --pi-surface-alt: #f5f5f5;
-  --pi-text: #1a1a1a;
-  --pi-text-muted: #888888;
-  --pi-accent: #4f46e5;
-  --pi-border: #e5e5e5;
+  --pi-surface-hover: #eeeeee;
+  --pi-surface-overlay: rgba(0, 0, 0, 0.5);
+
+  /* ── Text hierarchy ── */
+  --pi-text-primary:   #1a1a1a;
+  --pi-text-secondary: #555555;
+  --pi-text-muted:     #757575;
+  --pi-text-disabled:  #bbbbbb;
+  --pi-text-inverse:   #ffffff;
+
+  /* ── Accent ── */
+  --pi-accent:          #4f46e5;
+  --pi-accent-hover:    #4338ca;
+  --pi-accent-subtle:   #eef2ff;
+  --pi-accent-soft:     #e0e7ff;
+
+  /* ── Semantic colors ── */
+  --pi-success:        #16a34a;
+  --pi-success-bg:     #f0fdf4;
+  --pi-warning:        #d97706;
+  --pi-warning-bg:     #fffbeb;
+  --pi-error:          #dc2626;
+  --pi-error-bg:       #fef2f2;
+  --pi-info:           #2563eb;
+  --pi-info-bg:        #eff6ff;
+
+  /* ── Border ── */
+  --pi-border:         #e5e5e5;
+  --pi-border-light:   #f0f0f0;
+  --pi-border-focus:   var(--pi-accent);
+
+  /* ── Typography scale ── */
+  --pi-text-xs:  0.6875rem;
+  --pi-text-sm:  0.8125rem;
+  --pi-text-base: 0.875rem;
+  --pi-text-lg:  1rem;
+  --pi-text-xl:  1.25rem;
+  --pi-text-2xl: 1.5rem;
+  --pi-font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --pi-font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* ── Spacing scale (4px base) ── */
+  --pi-space-0-5: 2px;
+  --pi-space-1:   4px;
+  --pi-space-1-5: 6px;
+  --pi-space-2:   8px;
+  --pi-space-3:   12px;
+  --pi-space-4:   16px;
+  --pi-space-6:   24px;
+  --pi-space-8:   32px;
+  --pi-space-10:  40px;
+  --pi-space-12:  48px;
+  --pi-space-16:  64px;
+  --pi-space-20:  80px;
+
+  /* ── Border radius ── */
+  --pi-radius-sm:   4px;
+  --pi-radius-md:   6px;
+  --pi-radius-lg:   8px;
+  --pi-radius-xl:   12px;
+  --pi-radius-full: 9999px;
+
+  /* ── Shadows ── */
+  --pi-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --pi-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --pi-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --pi-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.08), 0 4px 6px rgba(0, 0, 0, 0.03);
+  --pi-shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.10), 0 8px 10px rgba(0, 0, 0, 0.04);
+
+  /* ── Animation tokens ── */
+  --pi-ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --pi-ease-enter:   cubic-bezier(0, 0, 0.2, 1);
+  --pi-ease-exit:    cubic-bezier(0.4, 0, 1, 1);
+  --pi-duration-fast:   150ms;
+  --pi-duration-normal: 200ms;
+  --pi-duration-slow:   300ms;
+
+  /* ── Z-index scale ── */
+  --pi-z-base:     0;
+  --pi-z-dropdown: 50;
+  --pi-z-sticky:   100;
+  --pi-z-drawer:   200;
+  --pi-z-modal:    300;
+  --pi-z-toast:    400;
+  --pi-z-tooltip:  500;
 }
 
 .dark {
-  --pi-surface: #1a1a1a;
-  --pi-surface-alt: #2a2a2a;
-  --pi-text: #e5e5e5;
-  --pi-text-muted: #888888;
-  --pi-accent: #6366f1;
-  --pi-border: #333333;
+  /* ── Surface hierarchy ── */
+  --pi-surface-base:    #1a1a1a;
+  --pi-surface-raised:  #222222;
+  --pi-surface-alt:     #2a2a2a;
+  --pi-surface-hover:   #333333;
+  --pi-surface-overlay: rgba(0, 0, 0, 0.6);
+
+  /* ── Text hierarchy ── */
+  --pi-text-primary:   #e5e5e5;
+  --pi-text-secondary: #a0a0a0;
+  --pi-text-muted:     #888888;
+  --pi-text-disabled:  #555555;
+  --pi-text-inverse:   #1a1a1a;
+
+  /* ── Accent ── */
+  --pi-accent:          #6366f1;
+  --pi-accent-hover:    #818cf8;
+  --pi-accent-subtle:   #1e1b4b;
+  --pi-accent-soft:     #312e81;
+
+  /* ── Semantic colors ── */
+  --pi-success:        #22c55e;
+  --pi-success-bg:     #052e16;
+  --pi-warning:        #f59e0b;
+  --pi-warning-bg:     #451a03;
+  --pi-error:          #ef4444;
+  --pi-error-bg:       #450a0a;
+  --pi-info:           #3b82f6;
+  --pi-info-bg:        #172554;
+
+  /* ── Border ── */
+  --pi-border:         #333333;
+  --pi-border-light:   #2a2a2a;
+  --pi-border-focus:   var(--pi-accent);
+
+  /* ── Shadows (dark mode) ── */
+  --pi-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --pi-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --pi-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2);
+  --pi-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3), 0 4px 6px rgba(0, 0, 0, 0.2);
+  --pi-shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.35), 0 8px 10px rgba(0, 0, 0, 0.2);
 }
 
 /* ── Base Reset ── */
@@ -44,6 +161,8 @@ body {
     Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--pi-duration-normal) var(--pi-ease-default),
+              color var(--pi-duration-normal) var(--pi-ease-default);
 }
 
 /* ── Drag Region for frameless window ── */
@@ -81,6 +200,20 @@ body {
 :focus-visible {
   outline: 2px solid var(--pi-accent);
   outline-offset: 2px;
+}
+
+/* ── Reduced Motion ── */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .animate-spin {
+    animation: none !important;
+  }
 }
 
 /* ── Text Selection ── */

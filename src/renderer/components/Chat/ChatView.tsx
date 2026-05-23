@@ -1,18 +1,28 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useAgent } from '../../hooks/useAgent'
 import { MessageList } from './MessageList'
 import { InputArea } from './InputArea'
 
 export function ChatView(): React.ReactElement {
   const { sessionId, isProcessing, messages, toolExecutions, error, createSession, sendMessage, loadModels, abort } = useAgent()
+  const [defaultCwd, setDefaultCwd] = useState<string | null>(null)
 
   useEffect(() => { loadModels() }, [loadModels])
+
+  // Fetch default cwd from main process at mount
   useEffect(() => {
-    if (!sessionId) {
-      // Default cwd - the main process uses process.cwd()
-      createSession({ cwd: '/' })
+    window.electronAPI.agent.getBaseCwd().then((result) => {
+      if (result.ok && result.cwd) {
+        setDefaultCwd(result.cwd)
+      }
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!sessionId && defaultCwd) {
+      createSession({ cwd: defaultCwd })
     }
-  }, [sessionId, createSession])
+  }, [sessionId, createSession, defaultCwd])
 
   return (
     <div className="flex h-full flex-col">

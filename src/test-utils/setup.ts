@@ -8,10 +8,26 @@
 
 import "@testing-library/jest-dom";
 
-// ── Mock window.electronAPI ────────────────────────────────────────────────
-// Every renderer test depends on this global. It provides a working stub
-// that tests can override per-suite with vi.spyOn or vi.mocked.
+// ── Polyfill window.matchMedia ─────────────────────────────────────────────
+// jsdom does not implement matchMedia. We provide a stub so useTheme and
+// other hooks that query prefers-color-scheme don't crash.
 import { vi, beforeEach } from "vitest";
+
+if (!window.matchMedia) {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
 import type { ElectronAPI } from "../preload/index";
 
 function createMockElectronAPI(): ElectronAPI {
@@ -33,27 +49,35 @@ function createMockElectronAPI(): ElectronAPI {
       getModels: vi
         .fn<ElectronAPI["agent"]["getModels"]>()
         .mockResolvedValue({ ok: true, models: [] }),
-      getAvailableModels: vi
-        .fn<ElectronAPI["agent"]["getAvailableModels"]>()
-        .mockResolvedValue({ ok: true, models: [] }),
       setModel: vi.fn<ElectronAPI["agent"]["setModel"]>().mockResolvedValue({ ok: true }),
       setThinkingLevel: vi
         .fn<ElectronAPI["agent"]["setThinkingLevel"]>()
         .mockResolvedValue({ ok: true }),
       setApiKey: vi.fn<ElectronAPI["agent"]["setApiKey"]>().mockResolvedValue({ ok: true }),
       dispose: vi.fn<ElectronAPI["agent"]["dispose"]>().mockResolvedValue({ ok: true }),
+      getBaseCwd: vi
+        .fn<ElectronAPI["agent"]["getBaseCwd"]>()
+        .mockResolvedValue({ ok: true, cwd: "/test" }),
       onAgentEvent: vi
         .fn<ElectronAPI["agent"]["onAgentEvent"]>()
         .mockReturnValue(noop),
     },
     session: {
-      listSessions: vi.fn<ElectronAPI["session"]["listSessions"]>().mockResolvedValue([]),
-      openSession: vi.fn<ElectronAPI["session"]["openSession"]>().mockResolvedValue(""),
-      forkSession: vi.fn<ElectronAPI["session"]["forkSession"]>().mockResolvedValue(""),
-      deleteSession: vi.fn<ElectronAPI["session"]["deleteSession"]>().mockResolvedValue(undefined),
+      listSessions: vi
+        .fn<ElectronAPI["session"]["listSessions"]>()
+        .mockResolvedValue({ ok: true, sessions: [] }),
+      openSession: vi
+        .fn<ElectronAPI["session"]["openSession"]>()
+        .mockResolvedValue({ ok: true, sessionId: "test-session-1" }),
+      forkSession: vi
+        .fn<ElectronAPI["session"]["forkSession"]>()
+        .mockResolvedValue({ ok: true, sessionId: "test-session-1" }),
+      deleteSession: vi
+        .fn<ElectronAPI["session"]["deleteSession"]>()
+        .mockResolvedValue({ ok: true }),
       getSessionTree: vi
         .fn<ElectronAPI["session"]["getSessionTree"]>()
-        .mockResolvedValue(null),
+        .mockResolvedValue({ ok: true, tree: null }),
     },
     settings: {
       getSettings: vi

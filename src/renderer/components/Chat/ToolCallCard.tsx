@@ -55,6 +55,8 @@ export function ToolCallCard({ toolName, args, status, output }: ToolCallCardPro
     })
     .join(', ')
 
+  const outputId = `toolcall-output-${toolName.replace(/[^a-zA-Z0-9]/g, '-')}`
+
   return (
     <div className={`my-2 rounded-lg border overflow-hidden transition-colors ${
       status === 'running'
@@ -67,6 +69,8 @@ export function ToolCallCard({ toolName, args, status, output }: ToolCallCardPro
       <button
         onClick={toggleExpanded}
         className="flex items-center gap-2 w-full px-3 py-2 text-left hover:opacity-80 transition-opacity"
+        aria-expanded={expanded}
+        aria-controls={outputId}
       >
         {statusIcon()}
         <div className="flex items-center gap-2 min-w-0">
@@ -92,7 +96,7 @@ export function ToolCallCard({ toolName, args, status, output }: ToolCallCardPro
 
       {/* Expanded output */}
       {expanded && output && (
-        <div className="border-t border-inherit">
+        <div id={outputId} className="border-t border-inherit" role="region" aria-label={`${toolName} output`}>
           <pre className="px-3 py-2 text-xs font-mono text-pi-text overflow-x-auto max-h-48 overflow-y-auto whitespace-pre-wrap">
             {output}
           </pre>
@@ -101,7 +105,7 @@ export function ToolCallCard({ toolName, args, status, output }: ToolCallCardPro
 
       {/* Show "No output" when expanded but empty */}
       {expanded && !output && status === 'running' && (
-        <div className="border-t border-inherit px-3 py-2 text-xs text-pi-text-muted">
+        <div id={outputId} className="border-t border-inherit px-3 py-2 text-xs text-pi-text-muted" role="region" aria-label={`${toolName} output`}>
           Running...
         </div>
       )}

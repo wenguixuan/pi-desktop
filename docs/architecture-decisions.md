@@ -227,14 +227,212 @@ Components access stores directly via hooks (`useSessionStore()`, `useSettingsSt
 
 ---
 
-## Pending Decisions
+---
 
-| ID | Topic | Status | Owner |
-|----|-------|--------|-------|
-| ADR-007 | Session tree rendering architecture (virtual scroll?) | Deferred to Phase 2 | AgentDev |
-| ADR-008 | File attachment pipeline (drag/drop, paste) | Deferred to Phase 2 | AgentDev |
-| ADR-009 | Error state store (centralized IPC error handling) | Deferred to Phase 2 | AgentDev |
-| ADR-010 | Keyboard shortcut system | Deferred to Phase 3 | AgentDev |
+## ADR-007: Session Tree Virtual Scroll Rendering
+
+### Context
+
+The session tree (`SessionTree.tsx`) is currently a stub returning `null`. The IPC handler for `session:getSessionTree` now returns fully serialized tree data with entries (messages, branch points, model changes). The tree can grow deep for long sessions with many forking branches.
+
+### Decision
+
+Use `@tanstack/react-virtual` (already in dependencies — used by the Chat UI) for virtual scrolling of the session tree. Each `SerializedTreeNode` renders as a single row with:
+
+- **Indentation** based on `parentId` chain depth (computed by traversing the tree into a flat list with depth metadata).
+- **Expandable branches**: nodes with children render a collapse/expand toggle.
+- **Entry icons**: differentiated by `type` (message, branch_summary, model_change, etc.).
+- **Summary text**: the `summary` field (already computed on the main process side via `getEntrySummary()`).
+
+```typescript
+// Flatten tree into a virtual-scrollable list
+interface FlatTreeItem {
+  id: string;
+  depth: number;
+  summary: string;
+  type: string;
+  timestamp: string;
+  hasChildren: boolean;
+  isExpanded: boolean;
+}
+```
+
+### Rationale
+
+- **Performance**: Virtual scrolling prevents DOM bloat for sessions with hundreds of entries.
+- **Consistency**: Same library as the message list — one virtual scroll pattern.
+- **Simpler than canvas**: React-virtual's variable-height mode handles rich summary text without custom layout.
+
+### Alternatives considered
+
+- **Canvas-based tree** (e.g., react-arborist): more dependencies, overkill for linear tree + expand/contract.
+- **Recursive component without virtual**: fine for small trees, but sessions can have 500+ entries.
+- **Plain flat list without tree**: loses the branching structure that makes session trees useful.
+
+### Consequences
+
+- `SessionTree.tsx` will need a tree→flat-list transform with depth tracking.
+- `isExpanded` state lives in the component (no store coupling).
+- Tests must verify the flatten function, collapse/expand toggling, and icon rendering.
+
+**Lenses**: Simplicity (#3), Incremental delivery (#7)
+
+---
+
+## ADR-008: File Attachment via Drag-and-Drop
+
+### Context
+
+The `InputArea` component accepts plain text only. The `file:readFile` and `file:readFileBase64` IPC handlers already exist in the preload. Users need to attach images and documents to agent prompts.
+
+### Decision
+
+Implement drag-and-drop and paste-based file attachment in `InputArea.tsx`:
+
+1. **Drag-and-drop**: HTML5 `onDrop`/`onDragOver` handlers on the input container.
+2. **Paste**: `onPaste` handler that extracts `DataTransfer.files` from clipboard.
+3. **Previews**: Thumbnails for images, file icon + name for documents, shown above the input.
+4. **Upload via IPC**: Read file content as base64 via `window.electronAPI.file.readFileBase64()`, attach as `{type: "image", source: {type: "base64", media_type: "…", data: "…"}}` in the agent message content block.
+
+### File size limit
+
+- Images: warn at >10MB, block at >20MB.
+- Documents: warn at >5MB, block at >10MB.
+
+### Rationale
+
+- **Minimal new deps**: No file-upload library needed — native HTML5 APIs suffice.
+- **Existing IPC**: The `file:readFileBase64` handler is already wired in the preload.
+- **Agent API alignment**: pi SDK's agent prompt accepts `{type: "image", source: {type: "base64", …}}` natively.
+
+### Consequences
+
+- `InputArea` grows a `useFileUpload` hook managing file state (files, previews, removal).
+- Image attachments are sent inline in the prompt message; document files are placed in the workspace and referenced by path.
+
+**Lenses**: Cost of complexity (#3), Incremental delivery (#7)
+
+---
+
+## ADR-009: Centralized Error State Store
+
+### Context
+
+All IPC handlers return discriminated unions (`{ok: true, data}` or `{ok: false, error}`). The renderer currently handles errors ad-hoc per hook/component — some surfacing to the user, some silently caught. There is no global error notification system.
+
+### Decision
+
+Create an `error-store.ts` Zustand store that collects IPC errors and exposes them as a notification queue:
+
+```typescript
+interface ErrorEntry {
+  id: string;
+  source: string;        // e.g., "session:listSessions", "agent:prompt"
+  message: string;
+  timestamp: number;
+  severity: "error" | "warning" | "info";
+  dismissed: boolean;
+}
+
+interface ErrorState {
+  errors: ErrorEntry[];
+  addError: (entry: Omit<ErrorEntry, "id" | "timestamp" | "dismissed">) => void;
+  dismissError: (id: string) => void;
+  clearAll: () => void;
+}
+```
+
+### Scoped error boundary
+
+Add a React error boundary at the `App.tsx` level that catches render crashes and logs them to the error store.
+
+### Toast notification component
+
+Create a `Toast` component that renders the most recent non-dismissed `error`-severity entry. Auto-dismiss after 8 seconds for transient errors.
+
+### Rationale
+
+- **Centralized UX**: One place to see all failures (sidebar notification badge, toast popup).
+- **Separation of concerns**: Hooks dispatch errors to the store instead of handling UI presentation themselves.
+- **Observability**: The store can be extended to send errors to remote logging later.
+
+### Consequences
+
+- All hooks that call IPC should `addError()` on failure instead of `console.error`.
+- Error boundary added as wrapper in App.tsx.
+- Toast component renders conditionally in the layout.
+
+**Lenses**: Observability (#6), Quality (#5)
+
+---
+
+## ADR-010: Keyboard Shortcut System
+
+### Context
+
+Power users need keyboard shortcuts for common actions. There is currently no shortcut system.
+
+### Decision
+
+Use `mousetrap` (lightweight, no React deps) for keyboard shortcut registration. Centralize all shortcuts in a `useKeyboardShortcuts` hook called from `App.tsx`:
+
+| Shortcut | Action |
+|----------|--------|
+| `Cmd/Ctrl + K` | Focus input / new session |
+| `Cmd/Ctrl + Shift + F` | Search sessions |
+| `Cmd/Ctrl + ,` | Open settings |
+| `Cmd/Ctrl + Enter` | Submit prompt (alternative to Enter) |
+| `Escape` | Close settings / dismiss toast |
+| `Cmd/Ctrl + Shift + N` | New chat session |
+| `Cmd/Ctrl + [` | Back to previous session |
+| `Cmd/Ctrl + ]` | Forward to next session |
+
+### Rationale
+
+- **Minimal dependency**: `mousetrap` is ~3KB, no React hooks needed.
+- **Decoupled**: The hook is a side-effect that calls store actions — no component coupling.
+- **Accessibility**: Shortcuts complement (not replace) keyboard navigation.
+
+### Consequences
+
+- Shortcuts are registered once in `useKeyboardShortcuts`, called from `App.tsx` `useEffect`.
+- Conflict checking is manual (no shortcut registry yet).
+- Shortcuts can be disabled via settings in Phase 3.
+
+**Lenses**: Cost of complexity (#3), Quality (#5)
+
+---
+
+## Phase 2 Status
+
+| Component | Status | Notes |
+|-----------|--------|-------|
+| Session Tree Virtual Scroll | 🔧 In Development | ADR-007 |
+| File Attachment (drag/drop, paste) | 🔧 In Development | ADR-008 |
+| Centralized Error Store + Toast | 🔧 In Development | ADR-009 |
+| Keyboard Shortcut System | 🔧 In Development | ADR-010 |
+| Session CRUD Context Menu | 🔧 In Development | Rename dialog, delete confirm, fork |
+| E2E Smoke Tests | 🔧 In Development | Playwright-based electron smoke tests |
+
+---
+
+## Summary of Phase 1 Status
+
+| Component | Status | Notes |
+|-----------|--------|-------|
+| Agent IPC | ✅ Complete | create, prompt, steer, followUp, abort, dispose |
+| Session IPC | ✅ Complete | list, open, fork, delete, getSessionTree |
+| Chat UI | ✅ Complete | MessageList, InputArea, MessageBubble |
+| Settings UI | ✅ Complete | Dialog with Appearance/Model/API Keys tabs |
+| Settings persistence | ✅ Complete | JSON file at ~/.pi/pi-desktop/settings.json |
+| Model selection | ✅ Complete | ModelProvider with getAvailableModels |
+| Theme support | ✅ Complete | system/light/dark with Tailwind |
+| Session sidebar | ⏳ Phase 2 | SessionTree virtual scroll |
+| File attachment | ⏳ Phase 2 | Drag/drop + paste |
+| E2E tests | ⏳ Phase 2 | Electron smoke tests |
+
+**Tests**: 162 passing (Phase 1) → target: 180+ (Phase 2)
+**TypeScript**: All 3 configs pass (main, preload, renderer)
 
 ---
 

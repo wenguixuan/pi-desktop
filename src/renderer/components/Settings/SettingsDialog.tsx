@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import * as Tabs from '@radix-ui/react-tabs'
+import { useSettings } from '../../hooks/useSettings'
 import { useSettingsStore } from '../../stores/settings-store'
 import { ThemeSelector } from './ThemeSelector'
 import { ModelConfig } from './ModelConfig'
@@ -10,10 +11,14 @@ import { ApiKeys } from './ApiKeys'
  *
  * Uses Radix Dialog for focus trap, aria-modal, and ESC close behavior.
  * Uses Radix Tabs for the side-navigation layout (Appearance / Model / API Keys).
+ *
+ * All setting changes (theme, font size, thinking level) are persisted to disk
+ * via the useSettings hook, which calls through IPC to the main process.
  */
 export function SettingsDialog(): React.ReactElement {
-  const { isSettingsOpen, setIsSettingsOpen, thinkingLevel, setThinkingLevel, fontSize, setFontSize } =
-    useSettingsStore()
+  const { isSettingsOpen, setIsSettingsOpen } = useSettingsStore()
+  const { thinkingLevel, setThinkingLevel, fontSize, setFontSize } =
+    useSettings()
 
   return (
     <Dialog.Root open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>

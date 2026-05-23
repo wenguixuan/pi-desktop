@@ -42,6 +42,7 @@ describe("SettingsService", () => {
       theme: "system",
       fontSize: 14,
       thinkingLevel: "medium",
+      workspace: "",
     });
   });
 
@@ -54,6 +55,7 @@ describe("SettingsService", () => {
       theme: "system",
       fontSize: 14,
       thinkingLevel: "medium",
+      workspace: "",
     });
   });
 
@@ -66,6 +68,7 @@ describe("SettingsService", () => {
       theme: "system",
       fontSize: 14,
       thinkingLevel: "medium",
+      workspace: "",
     });
   });
 
@@ -92,6 +95,7 @@ describe("SettingsService", () => {
       theme: "dark",
       fontSize: 18,
       thinkingLevel: "high",
+      workspace: "",
     });
   });
 
@@ -163,6 +167,7 @@ describe("SettingsService", () => {
         theme: "system",
         fontSize: 14,
         thinkingLevel: "medium",
+        workspace: "",
       });
     });
 

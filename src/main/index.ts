@@ -1,5 +1,6 @@
 import { app, BrowserWindow, shell } from "electron";
 import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 import { AgentManager } from "./agent/agent-manager";
 import { registerAgentIpc } from "./ipc/agent.ipc";
 import { registerSessionIpc } from "./ipc/session.ipc";
@@ -10,6 +11,26 @@ const isDev = process.env.NODE_ENV === "development" || !app.isPackaged;
 
 let mainWindow: BrowserWindow | null = null;
 let agentManager: AgentManager | null = null;
+
+/**
+ * Resolve the default working directory for agent sessions.
+ * Priority: settings workspace → home directory.
+ */
+function resolveDefaultCwd(): string {
+  const settingsPath = join(app.getPath("home"), ".pi", "pi-desktop", "settings.json");
+  try {
+    if (existsSync(settingsPath)) {
+      const raw = readFileSync(settingsPath, "utf-8");
+      const parsed = JSON.parse(raw);
+      if (parsed.workspace && typeof parsed.workspace === "string" && existsSync(parsed.workspace)) {
+        return parsed.workspace;
+      }
+    }
+  } catch {
+    // Ignore corrupt settings — fall through to home dir
+  }
+  return app.getPath("home");
+}
 
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -47,8 +68,9 @@ function createWindow(): BrowserWindow {
 app.whenReady().then(() => {
   mainWindow = createWindow();
 
-  // Initialize the AgentManager with the current working directory
-  agentManager = new AgentManager(process.cwd());
+  // Initialize the AgentManager with the resolved working directory
+  // Uses workspace from settings if configured, otherwise home directory
+  agentManager = new AgentManager(resolveDefaultCwd());
 
   // Register IPC handlers with the AgentManager instance
   registerAgentIpc(agentManager);

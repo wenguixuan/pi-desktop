@@ -40,7 +40,9 @@ describe("session IPC handlers", () => {
       getBaseCwd: vi.fn().mockReturnValue("/test/cwd"),
       openSession: vi.fn().mockResolvedValue("opened-session-1"),
       forkSession: vi.fn().mockResolvedValue("forked-session-1"),
-      getSession: vi.fn().mockReturnValue({ sessionId: "test-session" }),
+      getSession: vi.fn().mockReturnValue({
+        sessionManager: { getTree: vi.fn().mockReturnValue([]) },
+      }),
     };
     registerSessionIpc(mockAgentManager as never);
   });
@@ -80,15 +82,60 @@ describe("session IPC handlers", () => {
   it("deleteSession returns ok with mocked fs/promises", async () => {
     const handler = getHandler("session:deleteSession");
     const result = await handler({}, "/path/to/session.jsonl");
-    // The handler uses dynamic import("fs/promises") which vitest intercepts
     expect(result).toEqual({ ok: true });
   });
 
-  it("getSessionTree returns ok with null tree", async () => {
+  it("getSessionTree returns tree from sessionManager", async () => {
+    const treeData = [
+      {
+        entry: {
+          id: "entry-1",
+          parentId: null,
+          type: "message",
+          timestamp: "2024-01-01T00:00:00Z",
+          message: { role: "user", content: [{ type: "text", text: "Hello" }] },
+        },
+        children: [],
+        label: undefined,
+        labelTimestamp: undefined,
+      },
+    ];
+    const mockGetTree = vi.fn().mockReturnValue(treeData);
+    mockAgentManager.getSession.mockReturnValue({
+      sessionManager: { getTree: mockGetTree },
+    });
+
     const handler = getHandler("session:getSessionTree");
-    const result = await handler({}, "session-id");
-    expect(mockAgentManager.getSession).toHaveBeenCalledWith("session-id");
-    expect(result).toEqual({ ok: true, tree: null });
+    const result = await handler({}, "test-session");
+
+    expect(mockAgentManager.getSession).toHaveBeenCalledWith("test-session");
+    expect(mockGetTree).toHaveBeenCalled();
+    expect(result.ok).toBe(true);
+    expect(result.tree).toBeDefined();
+    expect(result.tree[0].id).toBe("entry-1");
+    expect(result.tree[0].summary).toContain("Hello");
+  });
+
+  it("getSessionTree returns error for unknown session", async () => {
+    mockAgentManager.getSession.mockReturnValue(undefined);
+
+    const handler = getHandler("session:getSessionTree");
+    const result = await handler({}, "unknown-session");
+
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain("not found");
+  });
+
+  it("getSessionTree handles empty tree", async () => {
+    mockAgentManager.getSession.mockReturnValue({
+      sessionManager: { getTree: vi.fn().mockReturnValue([]) },
+    });
+
+    const handler = getHandler("session:getSessionTree");
+    const result = await handler({}, "test-session");
+
+    expect(result.ok).toBe(true);
+    expect(result.tree).toEqual([]);
   });
 });
 

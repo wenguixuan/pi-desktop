@@ -7,12 +7,15 @@ interface AppSettings {
   theme: "system" | "light" | "dark";
   fontSize: number;
   thinkingLevel: string;
+  /** User-configured workspace / project directory for agent sessions */
+  workspace: string;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: "system",
   fontSize: 14,
   thinkingLevel: "medium",
+  workspace: "",  // Empty means use the app default (home directory)
 };
 
 const VALID_THEMES: readonly AppSettings["theme"][] = ["system", "light", "dark"];
@@ -53,6 +56,10 @@ export class SettingsService {
             typeof parsed.thinkingLevel === "string"
               ? parsed.thinkingLevel
               : DEFAULT_SETTINGS.thinkingLevel,
+          workspace:
+            typeof parsed.workspace === "string"
+              ? parsed.workspace
+              : DEFAULT_SETTINGS.workspace,
         };
       }
     } catch {
@@ -79,7 +86,7 @@ export class SettingsService {
   }
 
   updateSetting(key: string, value: unknown): void {
-    if (key === "theme" || key === "fontSize" || key === "thinkingLevel") {
+    if (key === "theme" || key === "fontSize" || key === "thinkingLevel" || key === "workspace") {
       this.settings = { ...this.settings, [key]: value as never };
       this.persist();
     }

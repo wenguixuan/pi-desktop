@@ -78,6 +78,7 @@ describe("settings IPC handlers", () => {
         theme: "system",
         fontSize: 14,
         thinkingLevel: "medium",
+        workspace: "",
       });
     });
   });

@@ -14,6 +14,7 @@ export interface ModelInfo {
   id: string
   name: string
   provider: string
+  fullId: string
 }
 
 export class AgentManager {
@@ -156,11 +157,15 @@ export class AgentManager {
 
   getAllModels(): ModelInfo[] {
     try {
-      return this.modelRegistry.getAvailable().map((m) => ({
-        id: `${m.provider}:${m.id}`,
-        name: m.name ?? m.id,
-        provider: m.provider,
-      }))
+      return this.modelRegistry.getAvailable().map((m) => {
+        const fullId = `${m.provider}:${m.id}`
+        return {
+          id: fullId,
+          name: m.name ?? m.id,
+          provider: m.provider,
+          fullId,
+        }
+      })
     } catch {
       return []
     }

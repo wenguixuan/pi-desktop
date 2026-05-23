@@ -114,7 +114,7 @@ describe("Agent IPC handlers", () => {
   describe("getModels handler", () => {
     it("returns model list from agentManager", async () => {
       const mockModels = [
-        { id: "anthropic:claude-sonnet-4", name: "Claude Sonnet 4", provider: "anthropic" },
+        { id: "anthropic:claude-sonnet-4", name: "Claude Sonnet 4", provider: "anthropic", fullId: "anthropic:claude-sonnet-4" },
       ];
       (mockAgentManager.getAllModels as ReturnType<typeof vi.fn>).mockReturnValue(mockModels);
 

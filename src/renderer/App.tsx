@@ -6,7 +6,7 @@ import { Header } from "./components/Layout/Header";
 import { StatusBar } from "./components/Layout/StatusBar";
 import { ChatView } from "./components/Chat/ChatView";
 import { SettingsDialog } from "./components/Settings/SettingsDialog";
-import { useSettingsStore } from "./stores/settings-store";
+import { useSettingsStore, type ThemeMode, type ThinkingLevel } from "./stores/settings-store";
 
 export default function App(): React.ReactElement {
   useTheme();
@@ -14,6 +14,13 @@ export default function App(): React.ReactElement {
   useEffect(() => {
     const init = async () => {
       try {
+        // ── Load persisted settings on startup ──
+        const settings = await window.electronAPI.settings.getSettings();
+        const store = useSettingsStore.getState();
+        if (settings.theme) store.setTheme(settings.theme as ThemeMode);
+        if (settings.fontSize) store.setFontSize(settings.fontSize as number);
+        if (settings.thinkingLevel) store.setThinkingLevel(settings.thinkingLevel as ThinkingLevel);
+
         // Load available models on startup
         const result = await window.electronAPI.agent.getModels();
         if (result.ok && result.models) {

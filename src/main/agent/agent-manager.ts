@@ -48,7 +48,7 @@ export class AgentManager {
     customSessionManager?: SessionManager;
   }): Promise<string> {
     const cwd = options?.cwd ?? this.baseCwd
-    const sessionManager = options?.customSessionManager ?? SessionManager.inMemory()
+    const sessionManager = options?.customSessionManager ?? SessionManager.create(cwd)
     const settingsManager = SettingsManager.create(cwd)
     const agentDir = getAgentDir()
     const loader = new DefaultResourceLoader({ cwd, agentDir, settingsManager })

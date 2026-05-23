@@ -41,6 +41,17 @@ export function useAgent() {
         const result = await window.electronAPI.agent.createSession(options);
         if (result.ok && result.sessionId) {
           setSessionId(result.sessionId);
+          // Refresh the session list in the session store so the sidebar
+          // picks up the newly created persisted session immediately.
+          try {
+            const listResult = await window.electronAPI.session.listSessions();
+            if (listResult.ok && listResult.sessions) {
+              const { useSessionStore } = await import('../stores/session-store');
+              useSessionStore.getState().setSessions(listResult.sessions);
+            }
+          } catch {
+            // Silently fail — the sidebar will refresh on next mount
+          }
           return result.sessionId;
         }
         setError(result.error ?? "Failed to create session");
@@ -77,12 +88,13 @@ export function useAgent() {
         if (!result.ok) {
           setError(result.error ?? "Failed to send message");
         }
+        // NOTE: isProcessing is managed by IPC events (agent_start/agent_end).
+        // Do NOT reset it here — the finally block would race the streaming events
+        // and turn off the processing indicator while the agent is still running.
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Failed to send message",
         );
-      } finally {
-        setIsProcessing(false);
       }
     },
     [sessionId, addMessage, setIsProcessing, setError],

@@ -156,7 +156,7 @@ describe("useAgent", () => {
       expect(result.current.error).toBe("Session expired");
     });
 
-    it("always clears isProcessing in finally block", async () => {
+    it("leaves isProcessing as true after sendMessage failure — managed by agent_end IPC event", async () => {
       useAgentStore.getState().setSessionId("session-1");
       const promptMock = vi.mocked(window.electronAPI.agent.prompt);
       promptMock.mockRejectedValue(new Error("Unexpected error"));
@@ -167,7 +167,10 @@ describe("useAgent", () => {
         await result.current.sendMessage("Hello");
       });
 
-      expect(result.current.isProcessing).toBe(false);
+      // isProcessing is managed by IPC events (agent_start/agent_end),
+      // not by the sendMessage finally block. It stays true until the
+      // agent_end event arrives from the IPC channel.
+      expect(result.current.isProcessing).toBe(true);
     });
   });
 

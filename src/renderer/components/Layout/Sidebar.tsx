@@ -31,13 +31,13 @@ export function Sidebar(): React.ReactElement | null {
       style={{ width: sidebarWidth }}
     >
       <div className="flex items-center justify-between px-4 py-3 border-b border-pi-border">
-        <h2 className="text-sm font-semibold text-pi-text">Sessions</h2>
+        <h2 className="text-sm font-semibold text-pi-text">会话</h2>
         <button
           onClick={handleNewSession}
           disabled={isCreating}
           className="flex items-center justify-center w-6 h-6 rounded hover:bg-pi-surface text-pi-text-muted hover:text-pi-text transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          aria-label="New session"
-          title="New session (Ctrl+Shift+N)"
+          aria-label="新建会话"
+          title="新建会话 (Ctrl+Shift+N)"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M12 5v14M5 12h14" />

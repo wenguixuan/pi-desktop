@@ -91,7 +91,20 @@ describe("Agent IPC handlers", () => {
 
       const result = await handler!({}, "session-abc", "Hello");
 
-      expect(mockAgentManager.prompt).toHaveBeenCalledWith("session-abc", "Hello");
+      expect(mockAgentManager.prompt).toHaveBeenCalledWith("session-abc", "Hello", undefined);
+      expect(result).toEqual({ ok: true });
+    });
+
+    it("passes image options to agentManager.prompt", async () => {
+      registerAgentIpc(mockAgentManager as import("../agent/agent-manager").AgentManager);
+      const handler = mockHandle.mock.calls.find(
+        (call: unknown[]) => (call as [string])[0] === "agent:prompt",
+      )?.[1];
+
+      const options = { images: ["/path/to/image.png"] };
+      const result = await handler!({}, "session-abc", "Hello", options);
+
+      expect(mockAgentManager.prompt).toHaveBeenCalledWith("session-abc", "Hello", options);
       expect(result).toEqual({ ok: true });
     });
 
@@ -107,6 +120,7 @@ describe("Agent IPC handlers", () => {
 
       const result = await handler!({}, "bad-session", "Hello");
 
+      expect(mockAgentManager.prompt).toHaveBeenCalledWith("bad-session", "Hello", undefined);
       expect(result).toEqual({ ok: false, error: "Error: Session not found" });
     });
   });

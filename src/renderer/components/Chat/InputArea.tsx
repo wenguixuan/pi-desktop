@@ -69,7 +69,7 @@ export function InputArea({ onSend, onAbort, isProcessing }: InputAreaProps): Re
           value={text}
           onChange={handleInput}
           onKeyDown={handleKeyDown}
-          placeholder="Type a message... (Enter to send, Shift+Enter for newline)"
+          placeholder="输入消息...（Enter 发送，Shift+Enter 换行）"
           rows={1}
           className="flex-1 resize-none rounded-lg border border-pi-border bg-pi-surface-alt px-3 py-2 text-sm text-pi-text placeholder-pi-text-muted outline-none focus:border-pi-accent"
           disabled={isProcessing}
@@ -82,7 +82,7 @@ export function InputArea({ onSend, onAbort, isProcessing }: InputAreaProps): Re
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
               <rect x="6" y="6" width="12" height="12" rx="2" />
             </svg>
-            Stop
+            停止
           </button>
         ) : (
           <button
@@ -94,7 +94,7 @@ export function InputArea({ onSend, onAbort, isProcessing }: InputAreaProps): Re
               <path d="M22 2L11 13" />
               <path d="M22 2L15 22L11 13L2 9L22 2Z" />
             </svg>
-            Send
+            发送
           </button>
         )}
       </div>

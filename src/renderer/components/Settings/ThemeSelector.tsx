@@ -32,20 +32,20 @@ export function ThemeSelector(): React.ReactElement {
   const { theme, setTheme } = useSettings()
 
   const themeOptions = [
-    { value: 'system', label: 'System' },
-    { value: 'light', label: 'Light' },
-    { value: 'dark', label: 'Dark' },
+    { value: 'system', label: '跟随系统' },
+    { value: 'light', label: '浅色' },
+    { value: 'dark', label: '深色' },
   ] as const
 
   return (
     <div className="flex items-center gap-2">
-      <label className="text-sm text-pi-text">Theme:</label>
+      <label className="text-sm text-pi-text">主题：</label>
       <Select.Root value={theme} onValueChange={(val) => setTheme(val as 'system' | 'light' | 'dark')}>
         <Select.Trigger
           className="inline-flex items-center justify-between gap-2 text-sm bg-pi-surface-alt border border-pi-border rounded px-2 py-1 text-pi-text min-w-[120px] data-[placeholder]:text-pi-text-muted"
-          aria-label="Select theme"
+          aria-label="选择主题"
         >
-          <Select.Value placeholder="Select theme..." />
+          <Select.Value placeholder="选择主题..." />
           <Select.Icon>
             <ChevronDown />
           </Select.Icon>

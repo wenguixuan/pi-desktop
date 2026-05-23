@@ -54,11 +54,11 @@ export function useAgent() {
           }
           return result.sessionId;
         }
-        setError(result.error ?? "Failed to create session");
+        setError(result.error ?? "创建会话失败");
         return null;
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "Failed to create session",
+          err instanceof Error ? err.message : "创建会话失败",
         );
         return null;
       }
@@ -67,13 +67,18 @@ export function useAgent() {
   );
 
   const sendMessage = useCallback(
-    async (text: string) => {
+    async (text: string, attachedFiles?: Array<{ name: string; path: string }>) => {
       if (!sessionId || !text.trim()) return;
+
+      // Include file references in the displayed message so users can see files were attached
+      const fileRefs = attachedFiles && attachedFiles.length > 0
+        ? `\n\n[Attached: ${attachedFiles.map((f) => f.name).join(', ')}]`
+        : ''
 
       const userMessage = {
         id: `msg-${Date.now()}`,
         role: "user" as const,
-        content: text,
+        content: text + fileRefs,
         timestamp: Date.now(),
       };
       addMessage(userMessage);
@@ -81,19 +86,24 @@ export function useAgent() {
       setError(null);
 
       try {
+        const options = attachedFiles && attachedFiles.length > 0
+          ? { images: attachedFiles.map((f) => f.path) }
+          : undefined;
+
         const result = await window.electronAPI.agent.prompt(
           sessionId,
           text,
+          options,
         );
         if (!result.ok) {
-          setError(result.error ?? "Failed to send message");
+          setError(result.error ?? "发送消息失败");
         }
         // NOTE: isProcessing is managed by IPC events (agent_start/agent_end).
         // Do NOT reset it here — the finally block would race the streaming events
         // and turn off the processing indicator while the agent is still running.
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "Failed to send message",
+          err instanceof Error ? err.message : "发送消息失败",
         );
       }
     },

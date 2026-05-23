@@ -83,37 +83,37 @@ function ToolIcon(): React.ReactElement {
 const TOOL_META: Record<string, ToolMeta> = {
   read: {
     icon: <ReadIcon />,
-    label: 'Read',
+    label: '读取',
     color: { border: 'border-sky-500/20', bg: 'bg-sky-500/5', dot: 'text-sky-500' },
   },
   write: {
     icon: <WriteIcon />,
-    label: 'Write',
+    label: '写入',
     color: { border: 'border-amber-500/20', bg: 'bg-amber-500/5', dot: 'text-amber-500' },
   },
   bash: {
     icon: <BashIcon />,
-    label: 'Command',
+    label: '命令',
     color: { border: 'border-purple-500/20', bg: 'bg-purple-500/5', dot: 'text-purple-500' },
   },
   edit: {
     icon: <EditIcon />,
-    label: 'Edit',
+    label: '编辑',
     color: { border: 'border-orange-500/20', bg: 'bg-orange-500/5', dot: 'text-orange-500' },
   },
   grep: {
     icon: <SearchIcon />,
-    label: 'Search',
+    label: '搜索',
     color: { border: 'border-emerald-500/20', bg: 'bg-emerald-500/5', dot: 'text-emerald-500' },
   },
   find: {
     icon: <SearchIcon />,
-    label: 'Find',
+    label: '查找',
     color: { border: 'border-emerald-500/20', bg: 'bg-emerald-500/5', dot: 'text-emerald-500' },
   },
   ls: {
     icon: <GlobeIcon />,
-    label: 'List',
+    label: '列出',
     color: { border: 'border-teal-500/20', bg: 'bg-teal-500/5', dot: 'text-teal-500' },
   },
 }
@@ -136,41 +136,41 @@ function getToolSummary(toolName: string, args: Record<string, unknown>, output?
     case 'read': {
       const path = String(args.path ?? args.filePath ?? '')
       const lines = output ? output.split('\n').length : 0
-      const lineInfo = lines > 0 ? ` (${lines} lines)` : ''
-      return `Read ${path}${lineInfo}`
+      const lineInfo = lines > 0 ? `（${lines} 行）` : ''
+      return `读取 ${path}${lineInfo}`
     }
     case 'write': {
       const path = String(args.path ?? args.filePath ?? '')
       const contentLen = typeof args.content === 'string' ? args.content.length : 0
-      return `Wrote ${path} (${contentLen} chars)`
+      return `写入 ${path}（${contentLen} 字符）`
     }
     case 'bash': {
       const cmd = String(args.command ?? '')
       const truncated = cmd.length > 60 ? cmd.slice(0, 60) + '…' : cmd
       const exitCode = output ? extractExitCode(output) : undefined
-      return exitCode !== undefined ? `❯ ${truncated} → exit ${exitCode}` : `❯ ${truncated}`
+      return exitCode !== undefined ? `❯ ${truncated} → 退出码 ${exitCode}` : `❯ ${truncated}`
     }
     case 'edit': {
       const path = String(args.path ?? '')
       const editsLen = Array.isArray(args.edits) ? args.edits.length : 1
-      return `Edited ${path} (${editsLen} change${editsLen !== 1 ? 's' : ''})`
+      return `编辑 ${path}（${editsLen} 处更改）`
     }
     case 'grep': {
       const pattern = String(args.pattern ?? '')
       const path = String(args.path ?? '')
       const matches = output ? output.split('\n').filter(l => l.trim()).length : 0
-      return `Searched ${path} for "${pattern}" — ${matches} match${matches !== 1 ? 'es' : ''}`
+      return `在 ${path} 中搜索 "${pattern}" — ${matches} 个匹配`
     }
     case 'find': {
       const pattern = String(args.pattern ?? args.glob ?? '')
       const path = String(args.path ?? '.')
       const matches = output ? output.split('\n').filter(l => l.trim()).length : 0
-      return `Found ${matches} file${matches !== 1 ? 's' : ''} matching "${pattern}" in ${path}`
+      return `在 ${path} 中找到 ${matches} 个文件匹配 "${pattern}"`
     }
     case 'ls': {
       const path = String(args.path ?? '.')
       const entries = output ? output.split('\n').filter(l => l.trim()).length : 0
-      return `Listed ${path} — ${entries} entr${entries !== 1 ? 'ies' : 'y'}`
+      return `列出 ${path} — ${entries} 个条目`
     }
     default:
       return argFallback(args)
@@ -230,7 +230,7 @@ export function ToolCallCard({ toolName, args, status, output }: ToolCallCardPro
 
   // Build a human-readable summary
   const summary = isRunning
-    ? `Running ${meta.label.toLowerCase()}…`
+    ? `${meta.label}中…`
     : getToolSummary(toolName, args, output)
 
   // If completed with output, show a glimpse of the result
@@ -255,17 +255,17 @@ export function ToolCallCard({ toolName, args, status, output }: ToolCallCardPro
         {/* Status indicator */}
         <span className="shrink-0">
           {isRunning ? (
-            <svg className="animate-spin w-3.5 h-3.5 text-pi-accent" viewBox="0 0 24 24" fill="none" aria-label="Running">
+            <svg className="animate-spin w-3.5 h-3.5 text-pi-accent" viewBox="0 0 24 24" fill="none" aria-label="运行中">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
           ) : isFailed ? (
-            <svg className="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-label="Failed">
+            <svg className="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-label="失败">
               <circle cx="12" cy="12" r="10" />
               <path d="M15 9l-6 6M9 9l6 6" />
             </svg>
           ) : (
-            <svg className="w-3.5 h-3.5 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-label="Completed">
+            <svg className="w-3.5 h-3.5 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-label="已完成">
               <path d="M20 6L9 17l-5-5" />
             </svg>
           )}
@@ -300,7 +300,7 @@ export function ToolCallCard({ toolName, args, status, output }: ToolCallCardPro
 
       {/* Expanded content area */}
       {expanded && (
-        <div id={outputId} className="border-t border-inherit" role="region" aria-label={`${meta.label} output`}>
+        <div id={outputId} className="border-t border-inherit" role="region" aria-label={`${meta.label} 输出`}>
           {output ? (
             <div className="relative">
               <pre className="px-3 py-2 text-xs font-mono text-pi-text overflow-x-auto max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed">
@@ -309,18 +309,18 @@ export function ToolCallCard({ toolName, args, status, output }: ToolCallCardPro
               {/* Line count badge for long outputs */}
               {output.split('\n').length > 10 && (
                 <div className="sticky bottom-0 px-3 py-1 text-[10px] text-pi-text-muted bg-inherit border-t border-inherit text-right">
-                  {output.split('\n').length} lines
+                  {output.split('\n').length} 行
                 </div>
               )}
             </div>
           ) : isRunning ? (
             <div className="px-3 py-2 text-xs text-pi-text-muted flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-pi-accent animate-pulse" />
-              Waiting for output…
+              等待输出…
             </div>
           ) : (
             <div className="px-3 py-2 text-xs text-pi-text-muted italic">
-              No output
+              无输出
             </div>
           )}
         </div>

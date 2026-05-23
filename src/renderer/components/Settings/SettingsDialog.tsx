@@ -31,9 +31,9 @@ export function SettingsDialog(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-pi-border">
             <Dialog.Title className="text-base font-semibold text-pi-text">
-              Settings
+              设置
             </Dialog.Title>
-            <Dialog.Close className="p-1 rounded hover:bg-pi-surface-alt text-pi-text-muted hover:text-pi-text transition-colors" aria-label="Close settings">
+            <Dialog.Close className="p-1 rounded hover:bg-pi-surface-alt text-pi-text-muted hover:text-pi-text transition-colors" aria-label="关闭设置">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
@@ -43,7 +43,7 @@ export function SettingsDialog(): React.ReactElement {
           {/* Tabbed body: vertical tabs on the left, content on the right */}
           <Tabs.Root defaultValue="appearance" orientation="vertical" className="flex h-full max-h-[calc(85vh-57px)]">
             {/* Side navigation */}
-            <Tabs.List className="flex flex-col w-[160px] border-r border-pi-border p-2 space-y-1 shrink-0" aria-label="Settings categories">
+            <Tabs.List className="flex flex-col w-[160px] border-r border-pi-border p-2 space-y-1 shrink-0" aria-label="设置分类">
               <Tabs.Trigger
                 value="appearance"
                 className="w-full text-left px-3 py-2 text-sm rounded-md text-pi-text-muted hover:bg-pi-accent-subtle/30 hover:text-pi-text transition-colors data-[state=active]:bg-pi-accent-subtle/20 data-[state=active]:text-pi-accent data-[state=active]:font-medium"
@@ -53,7 +53,7 @@ export function SettingsDialog(): React.ReactElement {
                     <circle cx="12" cy="12" r="3" />
                     <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
                   </svg>
-                  Appearance
+                  外观
                 </span>
               </Tabs.Trigger>
               <Tabs.Trigger
@@ -65,7 +65,7 @@ export function SettingsDialog(): React.ReactElement {
                     <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
                     <path d="M8 21h8M12 17v4" />
                   </svg>
-                  Model
+                  模型
                 </span>
               </Tabs.Trigger>
               <Tabs.Trigger
@@ -76,7 +76,7 @@ export function SettingsDialog(): React.ReactElement {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
                   </svg>
-                  API Keys
+                  API 密钥
                 </span>
               </Tabs.Trigger>
             </Tabs.List>
@@ -86,7 +86,7 @@ export function SettingsDialog(): React.ReactElement {
               <Tabs.Content value="appearance" className="space-y-6 outline-none">
                 <section>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-pi-text-muted mb-3">
-                    Theme
+                    主题
                   </h3>
                   <ThemeSelector />
                 </section>
@@ -95,15 +95,15 @@ export function SettingsDialog(): React.ReactElement {
 
                 <section>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-pi-text-muted mb-3">
-                    Font Size
+                    字体大小
                   </h3>
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-pi-text">Message text size</span>
+                    <span className="text-sm text-pi-text">消息文本大小</span>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setFontSize(Math.max(12, fontSize - 1))}
                         className="px-2 py-1 text-xs rounded border border-pi-border hover:bg-pi-surface-alt text-pi-text"
-                        aria-label="Decrease font size"
+                        aria-label="缩小字体"
                       >
                         A−
                       </button>
@@ -111,7 +111,7 @@ export function SettingsDialog(): React.ReactElement {
                       <button
                         onClick={() => setFontSize(Math.min(24, fontSize + 1))}
                         className="px-2 py-1 text-xs rounded border border-pi-border hover:bg-pi-surface-alt text-pi-text"
-                        aria-label="Increase font size"
+                        aria-label="增大字体"
                       >
                         A+
                       </button>
@@ -123,7 +123,7 @@ export function SettingsDialog(): React.ReactElement {
               <Tabs.Content value="model" className="space-y-6 outline-none">
                 <section>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-pi-text-muted mb-3">
-                    Model
+                    模型
                   </h3>
                   <ModelConfig />
                 </section>
@@ -132,23 +132,23 @@ export function SettingsDialog(): React.ReactElement {
 
                 <section>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-pi-text-muted mb-3">
-                    Thinking Level
+                    思考深度
                   </h3>
                   <div className="flex items-center justify-between">
-                    <label className="text-sm text-pi-text">Reasoning effort</label>
+                    <label className="text-sm text-pi-text">推理力度</label>
                     <select
                       value={thinkingLevel}
                       onChange={(e) => setThinkingLevel(e.target.value as 'none' | 'low' | 'medium' | 'high')}
                       className="text-sm bg-pi-surface-alt border border-pi-border rounded px-2 py-1 text-pi-text"
                     >
-                      <option value="none">None</option>
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
+                      <option value="none">无</option>
+                      <option value="low">低</option>
+                      <option value="medium">中</option>
+                      <option value="high">高</option>
                     </select>
                   </div>
                   <p className="mt-2 text-xs text-pi-text-muted">
-                    Higher thinking levels produce more thorough reasoning but use more tokens and take longer.
+                    更高的思考深度会产生更全面的推理，但会消耗更多 tokens 并花费更长时间。
                   </p>
                 </section>
               </Tabs.Content>
@@ -156,7 +156,7 @@ export function SettingsDialog(): React.ReactElement {
               <Tabs.Content value="api-keys" className="space-y-6 outline-none">
                 <section>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-pi-text-muted mb-3">
-                    API Keys
+                    API 密钥
                   </h3>
                   <ApiKeys />
                 </section>
@@ -167,7 +167,7 @@ export function SettingsDialog(): React.ReactElement {
           {/* Footer */}
           <div className="flex justify-end px-5 py-3 border-t border-pi-border bg-pi-surface-alt">
             <Dialog.Close className="px-4 py-1.5 text-sm rounded-lg bg-pi-accent text-white hover:opacity-90 transition-opacity">
-              Done
+              完成
             </Dialog.Close>
           </div>
         </Dialog.Content>

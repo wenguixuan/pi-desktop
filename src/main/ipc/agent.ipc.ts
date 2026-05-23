@@ -25,9 +25,9 @@ export function registerAgentIpc(agentManager: AgentManager): void {
 
   ipcMain.handle(
     "agent:prompt",
-    async (_event, sessionId: string, text: string) => {
+    async (_event, sessionId: string, text: string, options?: { images?: string[] }) => {
       try {
-        await agentManager.prompt(sessionId, text);
+        await agentManager.prompt(sessionId, text, options);
         return { ok: true as const };
       } catch (error) {
         return { ok: false as const, error: String(error) };
@@ -37,9 +37,9 @@ export function registerAgentIpc(agentManager: AgentManager): void {
 
   ipcMain.handle(
     "agent:steer",
-    async (_event, sessionId: string, text: string) => {
+    async (_event, sessionId: string, text: string, options?: { images?: string[] }) => {
       try {
-        await agentManager.steer(sessionId, text);
+        await agentManager.steer(sessionId, text, options);
         return { ok: true as const };
       } catch (error) {
         return { ok: false as const, error: String(error) };
@@ -49,9 +49,9 @@ export function registerAgentIpc(agentManager: AgentManager): void {
 
   ipcMain.handle(
     "agent:followUp",
-    async (_event, sessionId: string, text: string) => {
+    async (_event, sessionId: string, text: string, options?: { images?: string[] }) => {
       try {
-        await agentManager.followUp(sessionId, text);
+        await agentManager.followUp(sessionId, text, options);
         return { ok: true as const };
       } catch (error) {
         return { ok: false as const, error: String(error) };

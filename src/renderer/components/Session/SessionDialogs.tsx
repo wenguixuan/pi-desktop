@@ -53,11 +53,11 @@ export function RenameSessionDialog({
 
     // Validation
     if (!trimmed) {
-      setError('Session name cannot be empty.')
+      setError('会话名称不能为空。')
       return
     }
     if (trimmed.length > MAX_SESSION_NAME_LENGTH) {
-      setError(`Session name must be ${MAX_SESSION_NAME_LENGTH} characters or fewer.`)
+      setError(`会话名称不能超过 ${MAX_SESSION_NAME_LENGTH} 个字符。`)
       return
     }
 
@@ -68,7 +68,7 @@ export function RenameSessionDialog({
       await renameSession(session!.path, trimmed)
       onClose()
     } catch {
-      setError('Failed to rename session. Please try again.')
+      setError('重命名会话失败，请重试。')
     } finally {
       setIsSubmitting(false)
     }
@@ -97,9 +97,9 @@ export function RenameSessionDialog({
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-pi-border">
             <Dialog.Title className="text-base font-semibold text-pi-text">
-              Rename Session
+              重命名会话
             </Dialog.Title>
-            <Dialog.Close className="p-1 rounded hover:bg-pi-surface-alt text-pi-text-muted hover:text-pi-text transition-colors" aria-label="Cancel rename">
+            <Dialog.Close className="p-1 rounded hover:bg-pi-surface-alt text-pi-text-muted hover:text-pi-text transition-colors" aria-label="取消重命名">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
@@ -109,7 +109,7 @@ export function RenameSessionDialog({
           {/* Body */}
           <div className="px-5 py-4 space-y-3">
             <label htmlFor="session-name" className="text-sm font-medium text-pi-text">
-              Session Name
+              会话名称
             </label>
             <input
               ref={inputRef}
@@ -120,7 +120,7 @@ export function RenameSessionDialog({
                 setName(e.target.value)
                 if (error) setError(null)
               }}
-              placeholder="Enter a new name..."
+              placeholder="输入新名称..."
               className={`w-full px-3 py-2 text-sm bg-pi-surface-dim border rounded outline-none text-pi-text placeholder:text-pi-text-muted/50 focus:border-pi-accent ${
                 error ? 'border-pi-error' : 'border-pi-border'
               }`}
@@ -134,21 +134,21 @@ export function RenameSessionDialog({
               </p>
             )}
             <p className="text-xs text-pi-text-muted">
-              {name.length}/{MAX_SESSION_NAME_LENGTH} characters
+              {name.length}/{MAX_SESSION_NAME_LENGTH} 个字符
             </p>
           </div>
 
           {/* Footer */}
           <div className="flex justify-end gap-2 px-5 py-3 border-t border-pi-border bg-pi-surface-alt">
             <Dialog.Close className="px-4 py-1.5 text-sm rounded-lg border border-pi-border text-pi-text hover:bg-pi-surface transition-colors">
-              Cancel
+              取消
             </Dialog.Close>
             <button
               onClick={handleSubmit}
               disabled={isSubmitting}
               className="px-4 py-1.5 text-sm rounded-lg bg-pi-accent text-white hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSubmitting ? 'Renaming…' : 'Rename'}
+              {isSubmitting ? '重命名中…' : '重命名'}
             </button>
           </div>
         </Dialog.Content>
@@ -187,7 +187,7 @@ export function DeleteSessionDialog({
       await deleteSession(session.path)
       onClose()
     } catch {
-      setError('Failed to delete session. Please try again.')
+      setError('删除会话失败，请重试。')
       setIsSubmitting(false)
     }
   }, [session, deleteSession, onClose])
@@ -203,9 +203,9 @@ export function DeleteSessionDialog({
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-pi-border">
             <Dialog.Title className="text-base font-semibold text-pi-text">
-              Delete Session
+              删除会话
             </Dialog.Title>
-            <Dialog.Close className="p-1 rounded hover:bg-pi-surface-alt text-pi-text-muted hover:text-pi-text transition-colors" aria-label="Cancel deletion">
+            <Dialog.Close className="p-1 rounded hover:bg-pi-surface-alt text-pi-text-muted hover:text-pi-text transition-colors" aria-label="取消删除">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
@@ -221,10 +221,10 @@ export function DeleteSessionDialog({
               </svg>
               <div>
                 <p className="text-sm font-medium text-pi-error">
-                  Irreversible Action
+                  不可撤销操作
                 </p>
                 <p className="text-xs text-pi-text-muted mt-0.5">
-                  This will permanently delete <strong>{session?.name}</strong> and all its messages. This action cannot be undone.
+                  此操作将永久删除 <strong>{session?.name}</strong> 及其所有消息。该操作不可撤销。
                 </p>
               </div>
             </div>
@@ -239,14 +239,14 @@ export function DeleteSessionDialog({
           {/* Footer */}
           <div className="flex justify-end gap-2 px-5 py-3 border-t border-pi-border bg-pi-surface-alt">
             <Dialog.Close className="px-4 py-1.5 text-sm rounded-lg border border-pi-border text-pi-text hover:bg-pi-surface transition-colors">
-              Cancel
+              取消
             </Dialog.Close>
             <button
               onClick={handleDelete}
               disabled={isSubmitting}
               className="px-4 py-1.5 text-sm rounded-lg bg-pi-error text-white hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSubmitting ? 'Deleting…' : 'Delete'}
+              {isSubmitting ? '删除中…' : '删除'}
             </button>
           </div>
         </Dialog.Content>

@@ -14,16 +14,16 @@ export function StatusBar(): React.ReactElement {
         {isProcessing && (
           <span className="flex items-center gap-1.5 text-pi-accent">
             <span className="w-2 h-2 rounded-full bg-pi-accent animate-pulse" />
-            Processing
+            处理中...
           </span>
         )}
         {sessionId && (
-          <span>Session active</span>
+          <span>会话活跃中</span>
         )}
       </div>
 
       <div className="flex items-center gap-3">
-        <span>{sessions.length} sessions</span>
+        <span>{sessions.length} 个会话</span>
         <span>v0.1.0</span>
       </div>
     </footer>

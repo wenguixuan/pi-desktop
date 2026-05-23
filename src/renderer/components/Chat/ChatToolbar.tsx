@@ -160,7 +160,7 @@ function ToolStripFilePill({ file, onRemove, disabled }: ChatToolbarFilePillProp
       {/* Remove button */}
       <button
         type="button"
-        aria-label={`Remove ${file.name}`}
+        aria-label={`移除 ${file.name}`}
         disabled={disabled}
         onClick={handleRemove}
         className="flex items-center justify-center w-3.5 h-3.5 rounded-sm
@@ -240,7 +240,7 @@ export interface ChatToolbarContainerProps {
  *   - Hover + disabled states are explicitly styled, not left to defaults.
  *   - File pills use accent color for affordance of "these are attached."
  */
-function ChatToolbarContainer({ children, ariaLabel = 'Message tools' }: ChatToolbarContainerProps): React.ReactElement {
+function ChatToolbarContainer({ children, ariaLabel = '消息工具' }: ChatToolbarContainerProps): React.ReactElement {
   return (
     <div
       className="flex items-center gap-1.5 px-3 h-10

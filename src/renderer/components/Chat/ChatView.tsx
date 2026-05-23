@@ -61,11 +61,13 @@ export function ChatView(): React.ReactElement {
   /** Clear attachments after sending a message */
   const handleSend = useCallback(
     (text: string) => {
-      sendMessage(text)
+      // Pass attached files along with the text message
+      const files = attachedFiles.length > 0 ? attachedFiles : undefined
+      sendMessage(text, files)
       // Files are consumed on send; clear the list
       setAttachedFiles([])
     },
-    [sendMessage],
+    [sendMessage, attachedFiles],
   )
 
   return (
@@ -87,15 +89,15 @@ export function ChatView(): React.ReactElement {
                 pi-desktop
               </h2>
               <p className="text-sm text-pi-text-muted leading-relaxed">
-                Your coding agent workspace. Ask me to read, write, edit, or search your codebase — I'll execute the commands and show you the results.
+                你的编程代理工作台。让我来读取、写入、编辑或搜索你的代码库——我会执行命令并展示结果。
               </p>
 
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {[
-                  { label: 'Read files', icon: '📖' },
-                  { label: 'Edit code', icon: '✏️' },
-                  { label: 'Run commands', icon: '💻' },
-                  { label: 'Search project', icon: '🔍' },
+                  { label: '读取文件', icon: '📖' },
+                  { label: '编辑代码', icon: '✏️' },
+                  { label: '运行命令', icon: '💻' },
+                  { label: '搜索项目', icon: '🔍' },
                 ].map((hint) => (
                   <span
                     key={hint.label}
@@ -123,7 +125,7 @@ export function ChatView(): React.ReactElement {
         )}
       </div>
       <ChatToolbar>
-        <ChatToolbar.Button label="Attach file" onClick={handleAttachFile} disabled={isProcessing}>
+        <ChatToolbar.Button label="附加文件" onClick={handleAttachFile} disabled={isProcessing}>
           <PaperclipIcon />
         </ChatToolbar.Button>
         {attachedFiles.length > 0 && <ChatToolbar.Separator />}

@@ -1,3 +1,5 @@
+import { access, readFile, stat } from 'node:fs/promises'
+import path from 'node:path'
 import {
   AuthStorage,
   ModelRegistry,
@@ -8,6 +10,7 @@ import {
   createAgentSession,
   type AgentSession,
 } from '@mariozechner/pi-coding-agent'
+import type { ImageContent } from '@mariozechner/pi-ai'
 import { SessionBridge } from './session-bridge'
 
 export interface ModelInfo {
@@ -127,31 +130,108 @@ export class AgentManager {
     return session.sessionId
   }
 
-  async prompt(sessionId: string, text: string, _options?: { images?: string[] }): Promise<void> {
-    const session = this.sessions.get(sessionId)
-    if (!session) throw new Error(`Session not found: ${sessionId}`)
-    if (session.isStreaming) {
-      await session.followUp(text)
-    } else {
-      await session.prompt(text)
+  /**
+   * Process attached file paths — for images, convert to ImageContent[];
+   * for text/code files, read content and return as context text blocks.
+   * Silently skips unreadable or binary-non-image files.
+   */
+  private async processAttachments(filePaths?: string[]): Promise<{ text: string; images: ImageContent[] | undefined }> {
+    if (!filePaths || filePaths.length === 0) return { text: '', images: undefined }
+
+    // MIME type map for image detection by extension
+    const imageExtMap: Record<string, string> = {
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.gif': 'image/gif',
+      '.webp': 'image/webp',
+      '.bmp': 'image/bmp',
+      '.svg': 'image/svg+xml',
+    }
+
+    // Text file extensions (content will be read inline)
+    const textExtensions = new Set([
+      '.txt', '.md', '.json', '.js', '.ts', '.tsx', '.jsx', '.css', '.scss',
+      '.html', '.xml', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.env',
+      '.sh', '.bash', '.zsh', '.py', '.rb', '.go', '.rs', '.java', '.c',
+      '.cpp', '.h', '.hpp', '.swift', '.kt', '.sql', '.graphql', '.gql',
+      '.log', '.csv', '.env', '.gitignore', '.dockerfile', '.editorconfig',
+      '.vue', '.svelte', '.astro', '.prisma', '.gradle', '.lock',
+    ])
+
+    let text = ''
+    const images: ImageContent[] = []
+
+    for (const filePath of filePaths) {
+      try {
+        await access(filePath)
+        const stats = await stat(filePath)
+        if (stats.size === 0) continue // skip empty files
+
+        // Skip files larger than 1MB for text content (too large to inline)
+        const ext = path.extname(filePath).toLowerCase()
+        const mimeType = imageExtMap[ext]
+
+        if (mimeType) {
+          // ── Image file: read as base64, pass as ImageContent ──
+          const buffer = await readFile(filePath)
+          const data = buffer.toString('base64')
+          images.push({ type: 'image', data, mimeType })
+          text += `<file name="${filePath}"></file>\n`
+        } else if (textExtensions.has(ext) || stats.size < 100 * 1024) {
+          // ── Text file (or small unknown file): read inline ──
+          try {
+            const content = await readFile(filePath, 'utf-8')
+            text += `<file name="${filePath}">\n${content}\n</file>\n`
+          } catch {
+            // Not a text file or can't decode — skip silently
+          }
+        }
+        // else: binary non-image file — skip silently
+      } catch {
+        // File not accessible — skip silently
+      }
+    }
+
+    return {
+      text,
+      images: images.length > 0 ? images : undefined,
     }
   }
 
-  async steer(sessionId: string, text: string): Promise<void> {
+  async prompt(sessionId: string, text: string, options?: { images?: string[] }): Promise<void> {
     const session = this.sessions.get(sessionId)
-    if (!session) throw new Error(`Session not found: ${sessionId}`)
-    await session.steer(text)
+    if (!session) throw new Error(`未找到会话：${sessionId}`)
+
+    const { text: fileText, images } = await this.processAttachments(options?.images)
+    const fullText = fileText ? `${fileText}\n${text}` : text
+
+    if (session.isStreaming) {
+      await session.followUp(fullText, images)
+    } else {
+      await session.prompt(fullText, { images })
+    }
   }
 
-  async followUp(sessionId: string, text: string): Promise<void> {
+  async steer(sessionId: string, text: string, options?: { images?: string[] }): Promise<void> {
     const session = this.sessions.get(sessionId)
-    if (!session) throw new Error(`Session not found: ${sessionId}`)
-    await session.followUp(text)
+    if (!session) throw new Error(`未找到会话：${sessionId}`)
+    const { text: fileText, images } = await this.processAttachments(options?.images)
+    const fullText = fileText ? `${fileText}\n${text}` : text
+    await session.steer(fullText, images)
+  }
+
+  async followUp(sessionId: string, text: string, options?: { images?: string[] }): Promise<void> {
+    const session = this.sessions.get(sessionId)
+    if (!session) throw new Error(`未找到会话：${sessionId}`)
+    const { text: fileText, images } = await this.processAttachments(options?.images)
+    const fullText = fileText ? `${fileText}\n${text}` : text
+    await session.followUp(fullText, images)
   }
 
   async abort(sessionId: string): Promise<void> {
     const session = this.sessions.get(sessionId)
-    if (!session) throw new Error(`Session not found: ${sessionId}`)
+    if (!session) throw new Error(`未找到会话：${sessionId}`)
     await session.abort()
   }
 
@@ -173,16 +253,16 @@ export class AgentManager {
 
   async setModel(sessionId: string, modelId: string): Promise<void> {
     const session = this.sessions.get(sessionId)
-    if (!session) throw new Error(`Session not found: ${sessionId}`)
+    if (!session) throw new Error(`未找到会话：${sessionId}`)
     const [provider, id] = modelId.includes(':') ? modelId.split(':') : ['', modelId]
     const model = this.modelRegistry.find(provider, id)
-    if (!model) throw new Error(`Model not found: ${modelId}`)
+    if (!model) throw new Error(`未找到模型：${modelId}`)
     await session.setModel(model)
   }
 
   async setThinkingLevel(sessionId: string, level: string): Promise<void> {
     const session = this.sessions.get(sessionId)
-    if (!session) throw new Error(`Session not found: ${sessionId}`)
+    if (!session) throw new Error(`未找到会话：${sessionId}`)
     session.setThinkingLevel(level as Parameters<AgentSession['setThinkingLevel']>[0])
   }
 

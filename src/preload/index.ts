@@ -20,20 +20,23 @@ const electronAPI = {
     prompt: (
       sessionId: string,
       text: string,
+      options?: { images?: string[] },
     ): Promise<{ ok: boolean; error?: string }> =>
-      ipcRenderer.invoke("agent:prompt", sessionId, text),
+      ipcRenderer.invoke("agent:prompt", sessionId, text, options),
 
     steer: (
       sessionId: string,
       text: string,
+      options?: { images?: string[] },
     ): Promise<{ ok: boolean; error?: string }> =>
-      ipcRenderer.invoke("agent:steer", sessionId, text),
+      ipcRenderer.invoke("agent:steer", sessionId, text, options),
 
     followUp: (
       sessionId: string,
       text: string,
+      options?: { images?: string[] },
     ): Promise<{ ok: boolean; error?: string }> =>
-      ipcRenderer.invoke("agent:followUp", sessionId, text),
+      ipcRenderer.invoke("agent:followUp", sessionId, text, options),
 
     abort: (sessionId: string): Promise<{ ok: boolean; error?: string }> =>
       ipcRenderer.invoke("agent:abort", sessionId),

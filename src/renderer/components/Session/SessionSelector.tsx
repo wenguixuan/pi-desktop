@@ -113,14 +113,14 @@ export function SessionSelector({
       <Popover.Trigger asChild>
         <button
           className="flex items-center gap-2 px-3 py-1.5 text-sm text-pi-text-muted hover:text-pi-text hover:bg-pi-surface rounded transition-colors"
-          aria-label="Switch session"
-          title="Switch session (Ctrl+Shift+S)"
+          aria-label="切换会话"
+          title="切换会话 (Ctrl+Shift+S)"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 002 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
             <path d="M12 22V12" />
           </svg>
-          <span className="hidden sm:inline">Sessions</span>
+          <span className="hidden sm:inline">会话</span>
         </button>
       </Popover.Trigger>
 
@@ -141,7 +141,7 @@ export function SessionSelector({
                 setSearchQuery(e.target.value)
                 setFocusedIndex(0)
               }}
-              placeholder="Search sessions..."
+              placeholder="搜索会话..."
               className="w-full px-3 py-1.5 text-sm bg-pi-surface-dim border border-pi-border rounded outline-none focus:border-pi-accent text-pi-text placeholder:text-pi-text-muted/50"
             />
           </div>
@@ -154,7 +154,7 @@ export function SessionSelector({
               </div>
             ) : filteredSessions.length === 0 ? (
               <div className="px-3 py-4 text-center text-sm text-pi-text-muted">
-                {searchQuery ? 'No sessions match your search.' : 'No sessions found.'}
+                {searchQuery ? '没有匹配的会话。' : '暂无会话。'}
               </div>
             ) : (
               <ul className="space-y-0.5" role="listbox">
@@ -187,7 +187,7 @@ export function SessionSelector({
                             )}
                           </div>
                           <span className="text-xs opacity-60">
-                            {session.messageCount} messages
+                            {session.messageCount} 条消息
                           </span>
                         </button>
 
@@ -196,7 +196,7 @@ export function SessionSelector({
                           <DropdownMenu.Trigger asChild>
                             <button
                               className="shrink-0 px-1.5 py-2 text-pi-text-muted opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-pi-text transition-opacity rounded-r hover:bg-pi-surface"
-                              aria-label="Session actions"
+                              aria-label="会话操作"
                               tabIndex={-1}
                             >
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -221,7 +221,7 @@ export function SessionSelector({
                                   <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
                                   <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                                 </svg>
-                                Rename
+                                重命名
                               </DropdownMenu.Item>
 
                               <DropdownMenu.Item
@@ -236,7 +236,7 @@ export function SessionSelector({
                                   <path d="M6 15a3 3 0 016 0 3 3 0 01-6 0z" />
                                   <path d="M12 18a3 3 0 006 0 3 3 0 00-6 0z" />
                                 </svg>
-                                Fork
+                                分支
                               </DropdownMenu.Item>
 
                               <DropdownMenu.Separator className="my-1 h-px bg-pi-border" />
@@ -249,7 +249,7 @@ export function SessionSelector({
                                   <path d="M3 6h18" />
                                   <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
                                 </svg>
-                                Delete
+                                删除
                               </DropdownMenu.Item>
                             </DropdownMenu.Content>
                           </DropdownMenu.Portal>
@@ -264,7 +264,7 @@ export function SessionSelector({
 
           {/* Footer */}
           <div className="mt-2 pt-2 border-t border-pi-border text-[10px] text-pi-text-muted/50 text-center">
-            {sessions.length} total sessions
+            共 {sessions.length} 个会话
           </div>
         </Popover.Content>
       </Popover.Portal>

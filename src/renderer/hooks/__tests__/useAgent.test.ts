@@ -105,7 +105,7 @@ describe("useAgent", () => {
         await result.current.sendMessage("Hello agent");
       });
 
-      expect(promptMock).toHaveBeenCalledWith("session-1", "Hello agent");
+      expect(promptMock).toHaveBeenCalledWith("session-1", "Hello agent", undefined);
 
       // Verify user message was added
       const messages = useAgentStore.getState().messages;
@@ -154,6 +154,37 @@ describe("useAgent", () => {
       });
 
       expect(result.current.error).toBe("Session expired");
+    });
+
+    it("passes attached file paths to IPC prompt", async () => {
+      useAgentStore.getState().setSessionId("session-1");
+
+      const promptMock = vi.mocked(window.electronAPI.agent.prompt);
+      promptMock.mockResolvedValue({ ok: true });
+
+      const { result } = renderHook(() => useAgent());
+
+      const files = [
+        { name: "diagram.png", path: "/path/to/diagram.png" },
+        { name: "screenshot.jpg", path: "/path/to/screenshot.jpg" },
+      ];
+
+      await act(async () => {
+        await result.current.sendMessage("Check these images", files);
+      });
+
+      expect(promptMock).toHaveBeenCalledWith(
+        "session-1",
+        "Check these images",
+        { images: ["/path/to/diagram.png", "/path/to/screenshot.jpg"] },
+      );
+
+      // Verify the message content shows the file names
+      const messages = useAgentStore.getState().messages;
+      expect(messages).toHaveLength(1);
+      expect(messages[0].content).toContain("Check these images");
+      expect(messages[0].content).toContain("diagram.png");
+      expect(messages[0].content).toContain("screenshot.jpg");
     });
 
     it("leaves isProcessing as true after sendMessage failure — managed by agent_end IPC event", async () => {

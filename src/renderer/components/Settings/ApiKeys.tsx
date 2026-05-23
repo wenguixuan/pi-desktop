@@ -76,7 +76,7 @@ export function ApiKeys(): React.ReactElement {
               <span className={`text-xs px-1.5 py-0.5 rounded ${
                 hasKey ? 'bg-green-500/10 text-green-600' : 'bg-yellow-500/10 text-yellow-600'
               }`}>
-                {hasKey ? 'Configured' : 'Not set'}
+                {hasKey ? '已配置' : '未设置'}
               </span>
             </div>
 
@@ -99,7 +99,7 @@ export function ApiKeys(): React.ReactElement {
                   <button
                     onClick={() => toggleShowKey(provider.id)}
                     className="p-1.5 rounded hover:bg-pi-surface-alt text-pi-text-muted"
-                    aria-label={showKey[provider.id] ? 'Hide key' : 'Show key'}
+                    aria-label={showKey[provider.id] ? '隐藏密钥' : '显示密钥'}
                   >
                     {showKey[provider.id] ? (
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -120,13 +120,13 @@ export function ApiKeys(): React.ReactElement {
                     disabled={!editValue.trim()}
                     className="text-xs px-3 py-1 rounded bg-pi-accent text-white hover:opacity-90 disabled:opacity-40 transition-opacity"
                   >
-                    Save
+                    保存
                   </button>
                   <button
                     onClick={handleCancel}
                     className="text-xs px-3 py-1 rounded border border-pi-border text-pi-text hover:bg-pi-surface-alt transition-colors"
                   >
-                    Cancel
+                    取消
                   </button>
                 </div>
               </div>
@@ -136,7 +136,7 @@ export function ApiKeys(): React.ReactElement {
                   onClick={() => handleStartEdit(provider.id)}
                   className="text-xs px-3 py-1 rounded bg-pi-surface-alt border border-pi-border text-pi-text hover:bg-pi-surface transition-colors"
                 >
-                  {hasKey ? 'Change' : 'Set Key'}
+                  {hasKey ? '修改' : '设置密钥'}
                 </button>
                 {hasKey && (
                   <button
@@ -151,7 +151,7 @@ export function ApiKeys(): React.ReactElement {
                     }}
                     className="text-xs px-3 py-1 rounded border border-red-500/30 text-red-500 hover:bg-red-500/10 transition-colors"
                   >
-                    Remove
+                    移除
                   </button>
                 )}
                 <a
@@ -160,7 +160,7 @@ export function ApiKeys(): React.ReactElement {
                   rel="noopener noreferrer"
                   className="text-xs px-3 py-1 rounded border border-pi-border text-pi-text-muted hover:text-pi-text transition-colors ml-auto"
                 >
-                  Get key ↗
+                  获取密钥 ↗
                 </a>
               </div>
             )}

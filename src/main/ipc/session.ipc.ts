@@ -67,27 +67,27 @@ function messageText(
 function getEntrySummary(entry: SessionEntry): string {
   switch (entry.type) {
     case "message": {
-      const role = entry.message.role === "user" ? "You" : "Assistant";
+      const role = entry.message.role === "user" ? "你" : "助手";
       const text = messageText(entry.message as { role: string; content?: string | unknown[] });
       const truncated = text.length > 120 ? text.slice(0, 120) + "…" : text;
       return `${role}: ${truncated}`;
     }
     case "branch_summary":
-      return `📂 Branch: ${entry.summary ?? "(summarized)"}`;
+      return `📂 分支：${entry.summary ?? "(已汇总)"}`;
     case "compaction":
-      return `📦 Compaction: ${entry.summary ?? ""}`;
+      return `📦 压缩：${entry.summary ?? ""}`;
     case "model_change":
-      return `🤖 Model: ${entry.provider}/${entry.modelId}`;
+      return `🤖 模型：${entry.provider}/${entry.modelId}`;
     case "thinking_level_change":
-      return `🧠 Thinking: ${entry.thinkingLevel}`;
+      return `🧠 思考：${entry.thinkingLevel}`;
     case "custom":
-      return `🔌 ${entry.customType ?? "custom"}`;
+      return `🔌 ${entry.customType ?? "自定义"}`;
     case "custom_message":
-      return `📝 ${entry.customType ?? "custom message"}`;
+      return `📝 ${entry.customType ?? "自定义消息"}`;
     case "session_info":
-      return `ℹ️ ${entry.name ?? "session info"}`;
+      return `ℹ️ ${entry.name ?? "会话信息"}`;
     case "label":
-      return `🏷️ Label: ${entry.label ?? ""}`;
+      return `🏷️ 标签：${entry.label ?? ""}`;
     default:
       return `(${String((entry as SessionEntry).type)})`;
   }
@@ -159,7 +159,7 @@ export function registerSessionIpc(agentManager: AgentManager): void {
     try {
       const session = agentManager.getSession(sessionId);
       if (!session) {
-        return { ok: false as const, error: "Session not found" };
+        return { ok: false as const, error: "未找到会话" };
       }
       const treeNodes = session.sessionManager.getTree() as TreeNode[];
       const tree = treeNodes.map(serializeTreeNode);

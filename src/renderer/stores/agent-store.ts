@@ -477,7 +477,7 @@ export const useAgentStore = create<AgentState & AgentActions>((set, get) => ({
 
       case "error":
         get().setError(
-          (event.data?.message as string) ?? "An error occurred",
+          (event.data?.message as string) ?? "发生错误",
         );
         get().setIsProcessing(false);
         break;

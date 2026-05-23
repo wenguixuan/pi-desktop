@@ -218,8 +218,8 @@ export function SessionTree({
   if (!activeSessionId) {
     return (
       <div className="px-4 py-8 text-center text-sm text-pi-text-muted">
-        <p>No session selected.</p>
-        <p className="mt-1">Open a session to view its tree.</p>
+        <p>未选择会话。</p>
+        <p className="mt-1">打开会话以查看其树。</p>
       </div>
     )
   }
@@ -235,13 +235,13 @@ export function SessionTree({
   if (treeError) {
     return (
       <div className="px-4 py-8 text-center text-sm text-pi-error">
-        <p>Failed to load session tree.</p>
+        <p>加载会话树失败。</p>
         <p className="mt-1 text-xs opacity-80">{treeError}</p>
         <button
           onClick={fetchTree}
           className="mt-2 text-xs underline hover:no-underline"
         >
-          Retry
+          重试
         </button>
       </div>
     )
@@ -250,7 +250,7 @@ export function SessionTree({
   if (!sessionTree || sessionTree.length === 0) {
     return (
       <div className="px-4 py-8 text-center text-sm text-pi-text-muted">
-        <p>No entries in this session.</p>
+        <p>此会话中没有条目。</p>
       </div>
     )
   }
@@ -264,16 +264,16 @@ export function SessionTree({
         <button
           onClick={expandAll}
           className="px-2 py-0.5 text-xs text-pi-text-muted hover:text-pi-text hover:bg-pi-surface rounded transition-colors"
-          title="Expand all"
+          title="全部展开"
         >
-          Expand all
+          全部展开
         </button>
         <button
           onClick={collapseAll}
           className="px-2 py-0.5 text-xs text-pi-text-muted hover:text-pi-text hover:bg-pi-surface rounded transition-colors"
-          title="Collapse all"
+          title="全部折叠"
         >
-          Collapse all
+          全部折叠
         </button>
       </div>
 
@@ -316,8 +316,8 @@ export function SessionTree({
 
       {/* Count footer */}
       <div className="px-3 py-1 text-xs text-pi-text-muted border-t border-pi-border">
-        {flatNodes.length} {flatNodes.length === 1 ? 'entry' : 'entries'} ·{' '}
-        {sessionTree.length} root {sessionTree.length === 1 ? 'branch' : 'branches'}
+        {flatNodes.length} 个条目 ·{' '}
+        {sessionTree.length} 个根分支
       </div>
     </div>
   )
@@ -389,7 +389,7 @@ function TreeRow({
             }}
             className="w-4 h-4 flex items-center justify-center hover:bg-pi-surface rounded transition-colors"
             tabIndex={-1}
-            aria-label={node.isExpanded ? 'Collapse branch' : 'Expand branch'}
+            aria-label={node.isExpanded ? '折叠分支' : '展开分支'}
           >
             <ExpandChevron isExpanded={node.isExpanded} />
           </button>
@@ -424,8 +424,8 @@ function TreeRow({
           }}
           className="shrink-0 w-5 h-5 flex items-center justify-center opacity-30 hover:opacity-100 hover:bg-pi-surface rounded transition-all"
           tabIndex={-1}
-          title="Fork from here"
-          aria-label="Fork from this entry"
+          title="从此处分叉"
+          aria-label="从此条目分叉"
           data-testid="fork-button"
         >
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

@@ -172,7 +172,7 @@ function ToastItem({ toast }: { toast: ReturnType<typeof useToastStore.getState>
       <button
         onClick={handleDismiss}
         className="flex-shrink-0 text-pi-text-muted hover:text-pi-text transition-colors duration-pi-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pi-border-focus rounded-pi-sm"
-        aria-label="Dismiss notification"
+        aria-label="关闭通知"
         type="button"
       >
         <CloseIcon />
@@ -191,7 +191,7 @@ export function ToastContainer(): React.ReactElement | null {
   return (
     <div
       role="region"
-      aria-label="Notifications"
+      aria-label="通知"
       className="fixed top-4 right-4 z-pi-toast flex flex-col-reverse items-end gap-2 pointer-events-none"
     >
       {toasts.map((toast) => (

@@ -54,7 +54,7 @@ export function Header(): React.ReactElement {
         <button
           onClick={toggleSidebar}
           className="p-1 rounded hover:bg-pi-surface-alt text-pi-text-muted hover:text-pi-text transition-colors"
-          aria-label="Toggle sidebar"
+          aria-label="切换侧边栏"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M3 12h18M3 6h18M3 18h18" />
@@ -69,9 +69,9 @@ export function Header(): React.ReactElement {
           <Select.Root value={currentModelId ?? ''} onValueChange={handleModelChange}>
             <Select.Trigger
               className="inline-flex items-center justify-between gap-2 text-xs bg-pi-surface-alt border border-pi-border rounded px-2 py-1 text-pi-text min-w-[140px] max-w-[200px] data-[placeholder]:text-pi-text-muted"
-              aria-label="Select model"
+              aria-label="选择模型"
             >
-              <Select.Value placeholder="Select model..." />
+              <Select.Value placeholder="选择模型..." />
               <Select.Icon>
                 <ChevronDown />
               </Select.Icon>
@@ -102,7 +102,7 @@ export function Header(): React.ReactElement {
         <button
           onClick={() => setIsSettingsOpen(true)}
           className="p-1.5 rounded hover:bg-pi-surface-alt text-pi-text-muted hover:text-pi-text transition-colors"
-          aria-label="Open settings"
+          aria-label="打开设置"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="3" />

@@ -80,8 +80,8 @@ export function SessionPanel(): React.ReactElement {
   if (sessions.length === 0) {
     return (
       <div className="px-4 py-8 text-center text-sm text-pi-text-muted">
-        <p>No sessions yet.</p>
-        <p className="mt-1">Start a conversation to create one.</p>
+        <p>暂无会话。</p>
+        <p className="mt-1">开始对话以创建一个会话。</p>
       </div>
     )
   }
@@ -92,7 +92,7 @@ export function SessionPanel(): React.ReactElement {
       <div className="flex items-center justify-between px-3 py-2 border-b border-pi-border">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xs font-semibold uppercase tracking-wider text-pi-text-muted shrink-0">
-            Session
+            会话
           </span>
           {activeSession && (
             <span className="text-sm text-pi-text truncate" title={activeSession.id}>

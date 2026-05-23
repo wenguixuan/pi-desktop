@@ -78,8 +78,8 @@ export function MessageBubble({ message, runningToolCount = 0 }: MessageBubblePr
             </span>
             <span>
               {runningToolCount > 0
-                ? `Running ${runningToolCount} tool${runningToolCount !== 1 ? 's' : ''}…`
-                : 'Thinking…'}
+                ? `运行 ${runningToolCount} 个工具…`
+                : '思考中…'}
             </span>
           </div>
         )}

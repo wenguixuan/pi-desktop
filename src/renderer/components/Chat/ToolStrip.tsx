@@ -49,22 +49,22 @@ function ToolStripSummary({ running, failed, warning, completed }: ToolStripSumm
 
   if (running > 0) {
     parts.push(
-      <span key="running" className="text-pi-accent text-xs font-medium">{running} running</span>,
+      <span key="running" className="text-pi-accent text-xs font-medium">{running} 运行中</span>,
     )
   }
   if (failed > 0) {
     parts.push(
-      <span key="failed" className="text-pi-error text-xs font-medium">{failed} failed</span>,
+      <span key="failed" className="text-pi-error text-xs font-medium">{failed} 失败</span>,
     )
   }
   if (warning > 0) {
     parts.push(
-      <span key="warning" className="text-pi-warning text-xs font-medium">{warning} warning</span>,
+      <span key="warning" className="text-pi-warning text-xs font-medium">{warning} 警告</span>,
     )
   }
   if (completed > 0) {
     parts.push(
-      <span key="success" className="text-pi-success text-xs font-medium">{completed} success</span>,
+      <span key="success" className="text-pi-success text-xs font-medium">{completed} 成功</span>,
     )
   }
 
@@ -238,7 +238,7 @@ export function ToolStrip({ tools, isActive, turnId }: ToolStripProps): React.Re
     <div
       className="rounded-lg border border-pi-border overflow-hidden transition-all duration-pi-fast"
       role="group"
-      aria-label={`Turn ${turnId} tools`}
+      aria-label={`第 ${turnId} 轮工具调用`}
     >
       {/* ── Header (always visible, clickable toggle) ── */}
       <button
@@ -262,7 +262,7 @@ export function ToolStrip({ tools, isActive, turnId }: ToolStripProps): React.Re
 
         {/* Total count — always visible */}
         <span className="text-xs text-pi-text-secondary font-medium">
-          {total} tool{total !== 1 ? 's' : ''}
+          {total} 个工具
         </span>
 
         {/* Status counts — always visible in a compact row */}
@@ -282,7 +282,7 @@ export function ToolStrip({ tools, isActive, turnId }: ToolStripProps): React.Re
           <div className="px-3 py-2 space-y-1.5">
             {visibleTools.length === 0 ? (
               <div className="text-xs text-pi-text-muted py-2 text-center">
-                No failed tools to show.
+                没有失败的工具。
               </div>
             ) : (
               <>
@@ -291,7 +291,7 @@ export function ToolStrip({ tools, isActive, turnId }: ToolStripProps): React.Re
                 ))}
                 {hiddenCount > 0 && (
                   <div className="text-xs text-pi-text-muted pt-1 pb-0.5 text-center">
-                    +{hiddenCount} more
+                    +{hiddenCount} 更多
                   </div>
                 )}
               </>
@@ -306,7 +306,7 @@ export function ToolStrip({ tools, isActive, turnId }: ToolStripProps): React.Re
                 onClick={() => setManuallyExpanded(true)}
                 className="text-[11px] text-pi-text-muted hover:text-pi-text transition-colors"
               >
-                Expand all
+                全部展开
               </button>
               <span className="text-pi-text-muted/30 select-none">·</span>
               <button
@@ -314,7 +314,7 @@ export function ToolStrip({ tools, isActive, turnId }: ToolStripProps): React.Re
                 onClick={() => setManuallyExpanded(false)}
                 className="text-[11px] text-pi-text-muted hover:text-pi-text transition-colors"
               >
-                Collapse all
+                全部折叠
               </button>
               {failed > 0 && (
                 <>
@@ -328,7 +328,7 @@ export function ToolStrip({ tools, isActive, turnId }: ToolStripProps): React.Re
                         : 'text-pi-text-muted hover:text-pi-error/80'
                     }`}
                   >
-                    {showFailedOnly ? `All (${total})` : `Only failures (${failed})`}
+                    {showFailedOnly ? `全部（${total}）` : `仅失败（${failed}）`}
                   </button>
                 </>
               )}

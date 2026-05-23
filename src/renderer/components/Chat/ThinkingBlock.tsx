@@ -102,7 +102,7 @@ export function ThinkingBlock({ segment }: ThinkingBlockProps): React.ReactEleme
 
         {/* Label */}
         <span className="text-xs font-medium text-pi-text-muted">
-          {isStreaming ? 'Thinking…' : 'Thought'}
+          {isStreaming ? '思考中…' : '思考过程'}
         </span>
 
         {/* Streaming indicator */}
@@ -118,7 +118,7 @@ export function ThinkingBlock({ segment }: ThinkingBlockProps): React.ReactEleme
         {/* Word count when expanded */}
         {expanded && !isStreaming && (
           <span className="ml-auto text-[10px] text-pi-text-muted/60">
-            {segment.content.split(/\s+/).filter(Boolean).length} words
+            {segment.content.length} 字
           </span>
         )}
       </button>
@@ -128,7 +128,7 @@ export function ThinkingBlock({ segment }: ThinkingBlockProps): React.ReactEleme
         <div
           id={outputId}
           role="region"
-          aria-label="Model thinking content"
+          aria-label="模型思考内容"
           className="border-t border-pi-border/30"
         >
           <div
@@ -137,7 +137,7 @@ export function ThinkingBlock({ segment }: ThinkingBlockProps): React.ReactEleme
           >
             {segment.content || (
               <span className="not-italic text-pi-text-muted/40">
-                {isStreaming ? 'Awaiting content…' : 'No content'}
+                {isStreaming ? '等待内容…' : '无内容'}
               </span>
             )}
           </div>

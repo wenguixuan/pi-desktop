@@ -36,9 +36,9 @@ export function ModelConfig(): React.ReactElement {
   if (availableModels.length === 0) {
     return (
       <div className="text-sm text-pi-text-muted py-2">
-        <p>No models available.</p>
+        <p>没有可用模型。</p>
         <p className="mt-1 text-xs">
-          Configure an API key above and restart to see available models.
+          请在上方配置 API 密钥后重启以查看可用模型。
         </p>
       </div>
     )
@@ -47,13 +47,13 @@ export function ModelConfig(): React.ReactElement {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-sm text-pi-text">Active Model</label>
+        <label className="text-sm text-pi-text">当前模型</label>
         <Select.Root value={currentModelId ?? ''} onValueChange={setCurrentModelId}>
           <Select.Trigger
             className="inline-flex items-center justify-between gap-2 text-sm bg-pi-surface-alt border border-pi-border rounded px-2 py-1 text-pi-text min-w-[180px] max-w-[220px] data-[placeholder]:text-pi-text-muted"
-            aria-label="Select AI model"
+            aria-label="选择 AI 模型"
           >
-            <Select.Value placeholder="Select model..." />
+            <Select.Value placeholder="选择模型..." />
             <Select.Icon>
               <ChevronDown />
             </Select.Icon>
@@ -83,10 +83,10 @@ export function ModelConfig(): React.ReactElement {
       </div>
 
       <div className="text-xs text-pi-text-muted">
-        {availableModels.length} model{availableModels.length !== 1 ? 's' : ''} available
+        {availableModels.length} 个模型可用
         {currentModelId && (
           <span>
-            {' · '}Active: {availableModels.find((m) => m.id === currentModelId)?.name ?? currentModelId}
+            {' · '}当前: {availableModels.find((m) => m.id === currentModelId)?.name ?? currentModelId}
           </span>
         )}
       </div>

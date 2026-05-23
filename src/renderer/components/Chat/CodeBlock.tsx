@@ -27,13 +27,13 @@ export function CodeBlock({ code, language }: CodeBlockProps): React.ReactElemen
   return (
     <div className="relative group rounded-md border border-pi-border bg-[#1e1e1e] overflow-hidden my-2">
       <div className="flex items-center justify-between px-3 py-1.5 bg-[#2d2d2d] border-b border-pi-border">
-        <span className="text-xs text-gray-400">{language ?? 'code'}</span>
+        <span className="text-xs text-gray-400">{language ?? '代码'}</span>
         <button
           onClick={handleCopy}
           className="text-xs text-gray-400 hover:text-white transition-colors min-h-[24px]"
-          aria-label={copied ? 'Copied' : 'Copy code'}
+          aria-label={copied ? '已复制' : '复制代码'}
         >
-          {copied ? 'Copied!' : 'Copy'}
+          {copied ? '已复制！' : '复制'}
         </button>
       </div>
       <pre className="px-3 py-2 overflow-x-auto">

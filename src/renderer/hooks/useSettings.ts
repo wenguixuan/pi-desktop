@@ -1,0 +1,61 @@
+import { useCallback, useEffect } from 'react'
+import { useSettingsStore, type ThemeMode, type ThinkingLevel } from '../stores/settings-store'
+
+/**
+ * Hook for settings management.
+ */
+export function useSettings() {
+  const { theme, thinkingLevel, fontSize, setTheme, setThinkingLevel, setFontSize } = useSettingsStore()
+
+  const loadSettings = useCallback(async () => {
+    try {
+      const settings = await window.electronAPI.settings.getSettings()
+      if (settings.theme) setTheme(settings.theme as ThemeMode)
+      if (settings.thinkingLevel) setThinkingLevel(settings.thinkingLevel as ThinkingLevel)
+      if (settings.fontSize) setFontSize(settings.fontSize as number)
+    } catch {
+      // Use defaults
+    }
+  }, [setTheme, setThinkingLevel, setFontSize])
+
+  useEffect(() => {
+    loadSettings()
+  }, [loadSettings])
+
+  const saveSetting = useCallback(async (key: string, value: unknown) => {
+    try {
+      await window.electronAPI.settings.updateSetting(key, value)
+    } catch {
+      // Silently fail
+    }
+  }, [])
+
+  const handleSetTheme = useCallback((newTheme: ThemeMode) => {
+    setTheme(newTheme)
+    saveSetting('theme', newTheme)
+  }, [setTheme, saveSetting])
+
+  const handleSetThinkingLevel = useCallback((level: ThinkingLevel) => {
+    setThinkingLevel(level)
+    saveSetting('thinkingLevel', level)
+  }, [setThinkingLevel, saveSetting])
+
+  const selectDirectory = useCallback(async () => {
+    try {
+      return await window.electronAPI.settings.selectDirectory()
+    } catch {
+      return null
+    }
+  }, [])
+
+  return {
+    theme,
+    thinkingLevel,
+    fontSize,
+    setTheme: handleSetTheme,
+    setThinkingLevel: handleSetThinkingLevel,
+    setFontSize,
+    selectDirectory,
+    saveSetting,
+  }
+}

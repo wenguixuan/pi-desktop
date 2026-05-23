@@ -1,0 +1,97 @@
+/**
+ * Global test setup for Vitest.
+ *
+ * - Extends expect with jest-dom matchers (toBeInTheDocument, etc.)
+ * - Defines the global `window.electronAPI` mock for renderer tests
+ * - Cleans up between tests
+ */
+
+import "@testing-library/jest-dom";
+
+// ── Mock window.electronAPI ────────────────────────────────────────────────
+// Every renderer test depends on this global. It provides a working stub
+// that tests can override per-suite with vi.spyOn or vi.mocked.
+import { vi, beforeEach } from "vitest";
+import type { ElectronAPI } from "../preload/index";
+
+function createMockElectronAPI(): ElectronAPI {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const noop = (..._args: unknown[]) => {};
+
+  return {
+    agent: {
+      createSession: vi.fn<ElectronAPI["agent"]["createSession"]>().mockResolvedValue({
+        ok: true,
+        sessionId: "test-session-1",
+      }),
+      prompt: vi.fn<ElectronAPI["agent"]["prompt"]>().mockResolvedValue({
+        ok: true,
+      }),
+      steer: vi.fn<ElectronAPI["agent"]["steer"]>().mockResolvedValue({ ok: true }),
+      followUp: vi.fn<ElectronAPI["agent"]["followUp"]>().mockResolvedValue({ ok: true }),
+      abort: vi.fn<ElectronAPI["agent"]["abort"]>().mockResolvedValue({ ok: true }),
+      getModels: vi
+        .fn<ElectronAPI["agent"]["getModels"]>()
+        .mockResolvedValue({ ok: true, models: [] }),
+      getAvailableModels: vi
+        .fn<ElectronAPI["agent"]["getAvailableModels"]>()
+        .mockResolvedValue({ ok: true, models: [] }),
+      setModel: vi.fn<ElectronAPI["agent"]["setModel"]>().mockResolvedValue({ ok: true }),
+      setThinkingLevel: vi
+        .fn<ElectronAPI["agent"]["setThinkingLevel"]>()
+        .mockResolvedValue({ ok: true }),
+      setApiKey: vi.fn<ElectronAPI["agent"]["setApiKey"]>().mockResolvedValue({ ok: true }),
+      dispose: vi.fn<ElectronAPI["agent"]["dispose"]>().mockResolvedValue({ ok: true }),
+      onAgentEvent: vi
+        .fn<ElectronAPI["agent"]["onAgentEvent"]>()
+        .mockReturnValue(noop),
+    },
+    session: {
+      listSessions: vi.fn<ElectronAPI["session"]["listSessions"]>().mockResolvedValue([]),
+      openSession: vi.fn<ElectronAPI["session"]["openSession"]>().mockResolvedValue(""),
+      forkSession: vi.fn<ElectronAPI["session"]["forkSession"]>().mockResolvedValue(""),
+      deleteSession: vi.fn<ElectronAPI["session"]["deleteSession"]>().mockResolvedValue(undefined),
+      getSessionTree: vi
+        .fn<ElectronAPI["session"]["getSessionTree"]>()
+        .mockResolvedValue(null),
+    },
+    settings: {
+      getSettings: vi
+        .fn<ElectronAPI["settings"]["getSettings"]>()
+        .mockResolvedValue({ theme: "system", fontSize: 14, thinkingLevel: "medium" }),
+      updateSetting: vi
+        .fn<ElectronAPI["settings"]["updateSetting"]>()
+        .mockResolvedValue(undefined),
+      getApiKeys: vi.fn<ElectronAPI["settings"]["getApiKeys"]>().mockResolvedValue({}),
+      setApiKey: vi.fn<ElectronAPI["settings"]["setApiKey"]>().mockResolvedValue(undefined),
+      selectDirectory: vi
+        .fn<ElectronAPI["settings"]["selectDirectory"]>()
+        .mockResolvedValue("/test/path"),
+    },
+    file: {
+      readFile: vi.fn<ElectronAPI["file"]["readFile"]>().mockResolvedValue("file content"),
+      readFileBase64: vi
+        .fn<ElectronAPI["file"]["readFileBase64"]>()
+        .mockResolvedValue("base64content"),
+      exists: vi.fn<ElectronAPI["file"]["exists"]>().mockResolvedValue(true),
+      listDirectory: vi
+        .fn<ElectronAPI["file"]["listDirectory"]>()
+        .mockResolvedValue([]),
+    },
+  };
+}
+
+// Set up default mocks before each test
+beforeEach(() => {
+  // Reset mocks before assigning a fresh mock API
+  const mockApi = createMockElectronAPI();
+  (window as unknown as { electronAPI: ElectronAPI }).electronAPI = mockApi;
+});
+
+// Extend the Window interface
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface Window {
+    electronAPI: ElectronAPI;
+  }
+}

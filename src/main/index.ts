@@ -1,0 +1,77 @@
+import { app, BrowserWindow, shell } from "electron";
+import { join } from "node:path";
+import { AgentManager } from "./agent/agent-manager";
+import { registerAgentIpc } from "./ipc/agent.ipc";
+import { registerSessionIpc } from "./ipc/session.ipc";
+import { registerSettingsIpc } from "./ipc/settings.ipc";
+import { registerFileIpc } from "./ipc/file.ipc";
+
+const isDev = process.env.NODE_ENV === "development" || !app.isPackaged;
+
+let mainWindow: BrowserWindow | null = null;
+let agentManager: AgentManager | null = null;
+
+function createWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    minWidth: 800,
+    minHeight: 600,
+    title: "pi-desktop",
+    show: false,
+    webPreferences: {
+      preload: join(__dirname, "../preload/index.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+    },
+  });
+
+  win.on("ready-to-show", () => win.show());
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url);
+    return { action: "deny" };
+  });
+
+  if (isDev) {
+    win.loadURL("http://localhost:5173");
+    win.webContents.openDevTools({ mode: "detach" });
+  } else {
+    win.loadFile(join(__dirname, "../renderer/index.html"));
+  }
+
+  return win;
+}
+
+app.whenReady().then(() => {
+  mainWindow = createWindow();
+
+  // Initialize the AgentManager with the current working directory
+  agentManager = new AgentManager(process.cwd());
+
+  // Register IPC handlers with the AgentManager instance
+  registerAgentIpc(agentManager);
+  registerSessionIpc();
+  registerSettingsIpc();
+  registerFileIpc();
+
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      mainWindow = createWindow();
+    }
+  });
+});
+
+app.on("window-all-closed", () => {
+  agentManager?.disposeAll();
+  if (process.platform !== "darwin") {
+    app.quit();
+  }
+});
+
+app.on("will-quit", () => {
+  agentManager?.disposeAll();
+});
+
+export { mainWindow, agentManager };

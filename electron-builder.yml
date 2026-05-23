@@ -1,0 +1,23 @@
+# electron-builder configuration
+# Overrides the "build" key in package.json for CI-specific behavior.
+
+appId: com.paperclip.pi-desktop
+productName: pi-desktop
+directories:
+  output: release
+files:
+  - dist/**/*
+  - dist-electron/**/*
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+win:
+  target: nsis
+linux:
+  target:
+    - AppImage
+    - deb

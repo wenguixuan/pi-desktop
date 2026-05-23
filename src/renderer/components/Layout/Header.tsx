@@ -1,0 +1,73 @@
+import { useUiStore } from '../../stores/ui-store'
+import { useAgentStore } from '../../stores/agent-store'
+import { useSettingsStore } from '../../stores/settings-store'
+
+/**
+ * Header — top bar with sidebar toggle, model selector, and window controls area.
+ *
+ * Architecture: Contains the drag region for the frameless window.
+ * Model selector is functional and updates the session's active model.
+ */
+export function Header(): React.ReactElement {
+  const { toggleSidebar } = useUiStore()
+  const { availableModels, currentModelId, setCurrentModelId, sessionId } = useAgentStore()
+  const { setIsSettingsOpen } = useSettingsStore()
+
+  const handleModelChange = async (modelId: string) => {
+    setCurrentModelId(modelId)
+    if (sessionId) {
+      try {
+        await window.electronAPI.agent.setModel(sessionId, modelId)
+      } catch {
+        // Model switch may fail if auth not configured
+      }
+    }
+  }
+
+  return (
+    <header className="flex items-center justify-between px-4 py-2 border-b border-pi-border bg-pi-surface select-none drag-region">
+      <div className="flex items-center gap-3 no-drag">
+        <button
+          onClick={toggleSidebar}
+          className="p-1 rounded hover:bg-pi-surface-alt text-pi-text-muted hover:text-pi-text transition-colors"
+          aria-label="Toggle sidebar"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M3 12h18M3 6h18M3 18h18" />
+          </svg>
+        </button>
+
+        <span className="text-sm font-medium text-pi-text">pi-desktop</span>
+      </div>
+
+      <div className="flex items-center gap-2 no-drag">
+        {availableModels.length > 0 && (
+          <select
+            value={currentModelId ?? ''}
+            onChange={(e) => handleModelChange(e.target.value)}
+            className="text-xs bg-pi-surface-alt border border-pi-border rounded px-2 py-1 text-pi-text max-w-[200px]"
+            title="Select model"
+          >
+            {availableModels.map((model) => (
+              <option key={model.id} value={model.id}>
+                {model.name}
+              </option>
+            ))}
+          </select>
+        )}
+
+        {/* Settings button */}
+        <button
+          onClick={() => setIsSettingsOpen(true)}
+          className="p-1.5 rounded hover:bg-pi-surface-alt text-pi-text-muted hover:text-pi-text transition-colors"
+          aria-label="Open settings"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+  )
+}

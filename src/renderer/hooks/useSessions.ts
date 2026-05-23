@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback } from 'react'
 import { useSessionStore } from '../stores/session-store'
 
 /**
@@ -6,6 +6,10 @@ import { useSessionStore } from '../stores/session-store'
  *
  * Extracts data from the IPC result discriminated union ({ ok, sessions, error })
  * and updates the session store accordingly.
+ *
+ * NOTE: Does NOT auto-load sessions on mount. Initial session loading is
+ * handled by App.tsx to avoid infinite re-render loops when multiple
+ * components using this hook are conditionally rendered based on isLoading.
  */
 export function useSessions() {
   const { sessions, activeSessionId, isLoading, setSessions, setActiveSessionId, setIsLoading } = useSessionStore()
@@ -25,10 +29,6 @@ export function useSessions() {
       setIsLoading(false)
     }
   }, [setSessions, setIsLoading])
-
-  useEffect(() => {
-    loadSessions()
-  }, [loadSessions])
 
   const openSession = useCallback(async (path: string) => {
     try {
@@ -74,6 +74,29 @@ export function useSessions() {
     }
   }, [loadSessions])
 
+  const createNewSession = useCallback(async () => {
+    try {
+      const cwdResult = await window.electronAPI.agent.getBaseCwd()
+      if (!cwdResult.ok || !cwdResult.cwd) return null
+
+      const result = await window.electronAPI.agent.createSession({
+        cwd: cwdResult.cwd,
+      })
+      if (result.ok && result.sessionId) {
+        const { reset, setSessionId } = await import('../stores/agent-store').then((m) => m.useAgentStore.getState())
+        reset()
+        setSessionId(result.sessionId)
+        setActiveSessionId(result.sessionId)
+        // Refresh session list
+        await loadSessions()
+        return result.sessionId
+      }
+      return null
+    } catch {
+      return null
+    }
+  }, [setActiveSessionId, loadSessions])
+
   return {
     sessions,
     activeSessionId,
@@ -83,6 +106,7 @@ export function useSessions() {
     forkSession,
     renameSession,
     deleteSession,
+    createNewSession,
     setActiveSessionId,
   }
 }

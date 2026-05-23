@@ -62,6 +62,13 @@ function createWindow(): BrowserWindow {
   if (isDev) {
     win.loadURL("http://localhost:5173");
     win.webContents.openDevTools({ mode: "detach" });
+
+    // Suppress known Chromium DevTools internal noise (cosmetic, non-actionable)
+    win.webContents.on("console-message", (event, _level, message) => {
+      if (message.includes("Unknown VE context: language-mismatch")) {
+        event.preventDefault();
+      }
+    });
   } else {
     // Renderer output is at <project-root>/dist/renderer/
     // __dirname at runtime = <project-root>/dist-electron/main/

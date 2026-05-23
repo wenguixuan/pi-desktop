@@ -150,6 +150,8 @@ const electronAPI = {
     exists: (filePath: string) => ipcRenderer.invoke("file:exists", filePath),
     listDirectory: (dirPath: string) =>
       ipcRenderer.invoke("file:listDirectory", dirPath),
+    /** Open a native file picker and return the selected path (or null) */
+    selectFile: () => ipcRenderer.invoke("file:selectFile"),
   },
 };
 

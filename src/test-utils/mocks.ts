@@ -41,6 +41,7 @@ export function createMockToolExecution(
     toolName: "read",
     args: { path: "/test/file.ts" },
     status: "running",
+    turnId: 0,
     ...overrides,
   };
 }

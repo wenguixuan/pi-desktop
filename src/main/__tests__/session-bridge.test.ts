@@ -106,6 +106,49 @@ describe("SessionBridge", () => {
       bridge.dispose();
     });
 
+    it("forwards turn_start event with turnIndex", () => {
+      const mockSession = createMockSession();
+      const bridge = new SessionBridge("test-session-1", mockSession as never);
+
+      subscribeCallback!({
+        type: "turn_start",
+        turnIndex: 0,
+        timestamp: 1234567890,
+      });
+
+      expect(mockWebContents.send).toHaveBeenCalledWith("agent:event", {
+        sessionId: "test-session-1",
+        type: "turn_start",
+        data: {
+          turnIndex: 0,
+        },
+      });
+
+      bridge.dispose();
+    });
+
+    it("forwards turn_start with incrementing turnIndex", () => {
+      const mockSession = createMockSession();
+      const bridge = new SessionBridge("test-session-1", mockSession as never);
+
+      subscribeCallback!({
+        type: "turn_start",
+        turnIndex: 0,
+        timestamp: 1000,
+      });
+      subscribeCallback!({
+        type: "turn_start",
+        turnIndex: 1,
+        timestamp: 2000,
+      });
+
+      expect(mockWebContents.send).toHaveBeenCalledTimes(2);
+      expect(mockWebContents.send.mock.calls[0][1].data.turnIndex).toBe(0);
+      expect(mockWebContents.send.mock.calls[1][1].data.turnIndex).toBe(1);
+
+      bridge.dispose();
+    });
+
     it("forwards tool_execution_start event", () => {
       const mockSession = createMockSession();
       const bridge = new SessionBridge("test-session-1", mockSession as never);
@@ -210,6 +253,32 @@ describe("SessionBridge", () => {
       });
 
       expect(mockWebContents.send).not.toHaveBeenCalled();
+
+      bridge.dispose();
+    });
+
+    it("forwards message_update with contentIndex from assistantMessageEvent", () => {
+      const mockSession = createMockSession();
+      const bridge = new SessionBridge("test-session-1", mockSession as never);
+
+      subscribeCallback!({
+        type: "message_update",
+        assistantMessageEvent: {
+          type: "thinking_delta",
+          delta: "thought",
+          contentIndex: 0,
+        },
+      });
+
+      expect(mockWebContents.send).toHaveBeenCalledWith("agent:event", {
+        sessionId: "test-session-1",
+        type: "message_update",
+        data: {
+          eventType: "thinking_delta",
+          delta: "thought",
+          contentIndex: 0,
+        },
+      });
 
       bridge.dispose();
     });

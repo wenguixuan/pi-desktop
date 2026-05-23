@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { ipcMain, dialog } from 'electron'
 import fs from 'fs/promises'
 
 /**
@@ -35,5 +35,19 @@ export function registerFileIpc(): void {
       isDirectory: entry.isDirectory(),
       isFile: entry.isFile(),
     }))
+  })
+
+  /**
+   * Open a native file picker dialog and return the selected file path,
+   * or null if cancelled.
+   */
+  ipcMain.handle('file:selectFile', async () => {
+    const result = await dialog.showOpenDialog({
+      properties: ['openFile'],
+    })
+    if (result.canceled || result.filePaths.length === 0) {
+      return null
+    }
+    return result.filePaths[0]
   })
 }

@@ -9,6 +9,7 @@ import { ChatView } from "./components/Chat/ChatView";
 import { SettingsDialog } from "./components/Settings/SettingsDialog";
 import { ToastContainer } from "./components/Common/ToastContainer";
 import { useSettingsStore, type ThemeMode, type ThinkingLevel } from "./stores/settings-store";
+import { useSessionStore } from "./stores/session-store";
 
 export default function App(): React.ReactElement {
   useTheme();
@@ -24,7 +25,7 @@ export default function App(): React.ReactElement {
         if (settings.fontSize) store.setFontSize(settings.fontSize as number);
         if (settings.thinkingLevel) store.setThinkingLevel(settings.thinkingLevel as ThinkingLevel);
 
-        // Load available models on startup
+        // ── Load available models on startup ──
         const result = await window.electronAPI.agent.getModels();
         if (result.ok && result.models) {
           const { setAvailableModels, setCurrentModelId } =
@@ -33,6 +34,22 @@ export default function App(): React.ReactElement {
           if (result.models.length > 0 && result.models[0]) {
             setCurrentModelId(result.models[0].fullId);
           }
+        }
+
+        // ── Load sessions on startup ──
+        const sessionStore = useSessionStore.getState();
+        sessionStore.setIsLoading(true);
+        try {
+          const listResult = await window.electronAPI.session.listSessions();
+          if (listResult.ok && listResult.sessions) {
+            sessionStore.setSessions(listResult.sessions);
+          } else {
+            sessionStore.setSessions([]);
+          }
+        } catch {
+          sessionStore.setSessions([]);
+        } finally {
+          sessionStore.setIsLoading(false);
         }
       } catch (err) {
         console.error("[App] Failed to load models:", err);

@@ -104,6 +104,9 @@ function createMockElectronAPI(): ElectronAPI {
       listDirectory: vi
         .fn<ElectronAPI["file"]["listDirectory"]>()
         .mockResolvedValue([]),
+      selectFile: vi
+        .fn<ElectronAPI["file"]["selectFile"]>()
+        .mockResolvedValue("/test/selected-file.ts"),
     },
   };
 }

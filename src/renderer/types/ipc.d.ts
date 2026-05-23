@@ -38,6 +38,7 @@ export interface ForwardedAgentEvent {
     | "tool_execution_end"
     | "agent_start"
     | "agent_end"
+    | "turn_start"
     | "error";
   data: Record<string, unknown>;
 }

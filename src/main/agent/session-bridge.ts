@@ -17,6 +17,7 @@ export interface ForwardedAgentEvent {
     | "tool_execution_end"
     | "agent_start"
     | "agent_end"
+    | "turn_start"
     | "error";
   data: Record<string, unknown>;
 }
@@ -47,7 +48,7 @@ export class SessionBridge {
     switch (event.type) {
       case "message_update": {
         const assistantMsgEvent = event.assistantMessageEvent as
-          | { type: string; delta?: string; [key: string]: unknown }
+          | { type: string; delta?: string; contentIndex?: number; [key: string]: unknown }
           | undefined;
         if (!assistantMsgEvent) return null;
 
@@ -57,6 +58,7 @@ export class SessionBridge {
           data: {
             eventType: assistantMsgEvent.type,
             delta: assistantMsgEvent.delta,
+            contentIndex: assistantMsgEvent.contentIndex,
           },
         };
       }
@@ -105,6 +107,15 @@ export class SessionBridge {
           sessionId: this.sessionId,
           type: "agent_end",
           data: {},
+        };
+
+      case "turn_start":
+        return {
+          sessionId: this.sessionId,
+          type: "turn_start",
+          data: {
+            turnIndex: event.turnIndex as number,
+          },
         };
 
       default:

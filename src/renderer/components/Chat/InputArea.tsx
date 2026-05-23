@@ -30,6 +30,10 @@ export function InputArea({ onSend, onAbort, isProcessing }: InputAreaProps): Re
     if (!text.trim() || isProcessing) return
     onSend(text)
     setText('')
+    // Reset textarea height after clearing content
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto'
+    }
   }, [text, isProcessing, onSend])
 
   const handleKeyDown = useCallback(

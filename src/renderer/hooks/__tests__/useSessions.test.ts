@@ -1,9 +1,9 @@
 /**
  * Unit tests for useSessions hook.
  *
- * Note: useSessions calls loadSessions() in a useEffect on mount,
- * which asynchronously fetches sessions. We use waitFor to let the
- * async effect settle before making assertions.
+ * The hook does NOT auto-load sessions on mount. Session loading is
+ * triggered explicitly via the exposed loadSessions() function,
+ * which is called by App.tsx on startup and by rename/delete/create operations.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
@@ -20,29 +20,13 @@ describe("useSessions", () => {
     });
   });
 
-  describe("initial state after mount", () => {
-    it("loads sessions and returns them after the effect resolves", async () => {
-      const mockSessions = [
-        {
-          id: "s1",
-          name: "Session 1",
-          path: "/tmp/s1",
-          lastModified: Date.now(),
-          messageCount: 5,
-        },
-      ];
-      vi.spyOn(window.electronAPI.session, "listSessions").mockResolvedValue(
-        { ok: true, sessions: mockSessions } as never,
-      );
-
+  describe("initial state", () => {
+    it("starts with empty sessions and not loading", () => {
       const { result } = renderHook(() => useSessions());
 
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      expect(result.current.sessions).toEqual(mockSessions);
+      expect(result.current.sessions).toEqual([]);
       expect(result.current.activeSessionId).toBeNull();
+      expect(result.current.isLoading).toBe(false);
     });
   });
 
@@ -63,7 +47,11 @@ describe("useSessions", () => {
 
       const { result } = renderHook(() => useSessions());
 
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      await act(async () => {
+        await result.current.loadSessions();
+      });
+
+      expect(result.current.isLoading).toBe(false);
       expect(result.current.sessions).toEqual(mockSessions);
     });
 
@@ -74,7 +62,11 @@ describe("useSessions", () => {
 
       const { result } = renderHook(() => useSessions());
 
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      await act(async () => {
+        await result.current.loadSessions();
+      });
+
+      expect(result.current.isLoading).toBe(false);
       expect(result.current.sessions).toEqual([]);
     });
 
@@ -88,13 +80,22 @@ describe("useSessions", () => {
 
       const { result } = renderHook(() => useSessions());
 
-      await waitFor(() => expect(result.current.isLoading).toBe(true));
-
-      await act(async () => {
-        resolvePromise({ ok: true, sessions: [] } as any);
+      // Start loading
+      let loadPromise: Promise<void>;
+      act(() => {
+        loadPromise = result.current.loadSessions();
       });
 
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      // Wait for loading state
+      await waitFor(() => expect(result.current.isLoading).toBe(true));
+
+      // Resolve the IPC call
+      await act(async () => {
+        resolvePromise({ ok: true, sessions: [] } as any);
+        await loadPromise!;
+      });
+
+      expect(result.current.isLoading).toBe(false);
     });
   });
 
@@ -105,8 +106,6 @@ describe("useSessions", () => {
       );
 
       const { result } = renderHook(() => useSessions());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       let id: string | null = null;
       await act(async () => {
@@ -124,8 +123,6 @@ describe("useSessions", () => {
 
       const { result } = renderHook(() => useSessions());
 
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
       let id: string | null = "not-null";
       await act(async () => {
         id = await result.current.openSession("/bad/path");
@@ -142,8 +139,6 @@ describe("useSessions", () => {
       );
 
       const { result } = renderHook(() => useSessions());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       let id: string | null = null;
       await act(async () => {
@@ -166,8 +161,6 @@ describe("useSessions", () => {
 
       const { result } = renderHook(() => useSessions());
 
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
       await act(async () => {
         await result.current.renameSession("/path/to/session", "New Name");
       });
@@ -185,8 +178,6 @@ describe("useSessions", () => {
       );
 
       const { result } = renderHook(() => useSessions());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
         // Should not throw
@@ -206,8 +197,6 @@ describe("useSessions", () => {
 
       const { result } = renderHook(() => useSessions());
 
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
       await act(async () => {
         await result.current.deleteSession("/path/to/session");
       });
@@ -217,8 +206,6 @@ describe("useSessions", () => {
   describe("setActiveSessionId", () => {
     it("directly sets the active session ID", async () => {
       const { result } = renderHook(() => useSessions());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       act(() => {
         result.current.setActiveSessionId("session-42");

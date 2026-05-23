@@ -2,7 +2,9 @@ import { useCallback, useState } from 'react'
 import { useSessions } from '../../hooks/useSessions'
 import { SessionTree } from './SessionTree'
 import { SessionSelector } from './SessionSelector'
+import { RenameSessionDialog, DeleteSessionDialog } from './SessionDialogs'
 import { LoadingSpinner } from '../Common/LoadingSpinner'
+import type { SessionInfo } from '../../stores/session-store'
 
 /**
  * SessionPanel — displays the session tree in the sidebar with context menu
@@ -15,6 +17,8 @@ import { LoadingSpinner } from '../Common/LoadingSpinner'
 export function SessionPanel(): React.ReactElement {
   const { sessions, activeSessionId, isLoading, setActiveSessionId, forkSession } = useSessions()
   const [treeEntryId, setTreeEntryId] = useState<string | null>(null)
+  const [renameTarget, setRenameTarget] = useState<SessionInfo | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<SessionInfo | null>(null)
 
   // Find active session info for the header
   const activeSession = sessions.find((s) => s.id === activeSessionId)
@@ -36,6 +40,26 @@ export function SessionPanel(): React.ReactElement {
     },
     [activeSessionId, forkSession, setActiveSessionId],
   )
+
+  // Handle rename request from context menu
+  const handleRenameRequest = useCallback((session: SessionInfo) => {
+    setRenameTarget(session)
+  }, [])
+
+  // Handle delete request from context menu
+  const handleDeleteRequest = useCallback((session: SessionInfo) => {
+    setDeleteTarget(session)
+  }, [])
+
+  // Handle rename dialog close
+  const handleRenameClose = useCallback(() => {
+    setRenameTarget(null)
+  }, [])
+
+  // Handle delete dialog close
+  const handleDeleteClose = useCallback(() => {
+    setDeleteTarget(null)
+  }, [])
 
   // Handle session selection
   const handleSelectSession = useCallback(
@@ -76,7 +100,12 @@ export function SessionPanel(): React.ReactElement {
             </span>
           )}
         </div>
-        <SessionSelector onSelectSession={handleSelectSession} align="end" />
+        <SessionSelector
+          onSelectSession={handleSelectSession}
+          onRenameRequest={handleRenameRequest}
+          onDeleteRequest={handleDeleteRequest}
+          align="end"
+        />
       </div>
 
       {/* Tree view */}
@@ -87,6 +116,10 @@ export function SessionPanel(): React.ReactElement {
           activeEntryId={treeEntryId}
         />
       </div>
+
+      {/* Dialogs */}
+      <RenameSessionDialog session={renameTarget} onClose={handleRenameClose} />
+      <DeleteSessionDialog session={deleteTarget} onClose={handleDeleteClose} />
     </div>
   )
 }

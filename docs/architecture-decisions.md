@@ -410,7 +410,7 @@ Use `mousetrap` (lightweight, no React deps) for keyboard shortcut registration.
 | Session Tree Virtual Scroll | 🔧 In Development | ADR-007 |
 | File Attachment (drag/drop, paste) | 🔧 In Development | ADR-008 |
 | Centralized Error Store + Toast | 🔧 In Development | ADR-009 |
-| Keyboard Shortcut System | 🔧 In Development | ADR-010 |
+| Keyboard Shortcut System | ✅ Complete | ADR-010 |
 | Session CRUD Context Menu | 🔧 In Development | Rename dialog, delete confirm, fork |
 | E2E Smoke Tests | 🔧 In Development | Playwright-based electron smoke tests |
 

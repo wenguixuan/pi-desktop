@@ -7,7 +7,11 @@ import { registerSessionIpc } from "./ipc/session.ipc";
 import { registerSettingsIpc } from "./ipc/settings.ipc";
 import { registerFileIpc } from "./ipc/file.ipc";
 
-const isDev = process.env.NODE_ENV === "development" || !app.isPackaged;
+// isDev is true when running the Vite dev server (development mode).
+// In test (E2E), we load from the built files even though the app is not packaged.
+const isDev =
+  process.env.ELECTRON_IS_TEST !== "1" &&
+  (process.env.NODE_ENV === "development" || !app.isPackaged);
 
 let mainWindow: BrowserWindow | null = null;
 let agentManager: AgentManager | null = null;
@@ -59,7 +63,10 @@ function createWindow(): BrowserWindow {
     win.loadURL("http://localhost:5173");
     win.webContents.openDevTools({ mode: "detach" });
   } else {
-    win.loadFile(join(__dirname, "../renderer/index.html"));
+    // Renderer output is at <project-root>/dist/renderer/
+    // __dirname at runtime = <project-root>/dist-electron/main/
+    // So we go up two levels to reach <project-root>, then into dist/renderer/
+    win.loadFile(join(__dirname, "../../dist/renderer/index.html"));
   }
 
   return win;

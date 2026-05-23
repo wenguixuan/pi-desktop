@@ -135,6 +135,16 @@ export function registerSessionIpc(agentManager: AgentManager): void {
     }
   });
 
+  ipcMain.handle("session:renameSession", async (_event, path: string, newName: string) => {
+    try {
+      const sm = SessionManager.open(path);
+      sm.appendSessionInfo(newName);
+      return { ok: true as const };
+    } catch (error) {
+      return { ok: false as const, error: String(error) };
+    }
+  });
+
   ipcMain.handle("session:deleteSession", async (_event, path: string) => {
     try {
       const fs = await import("fs/promises");

@@ -1,15 +1,18 @@
 import { useEffect } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { useTheme } from "./hooks/useTheme";
+import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { Sidebar } from "./components/Layout/Sidebar";
 import { Header } from "./components/Layout/Header";
 import { StatusBar } from "./components/Layout/StatusBar";
 import { ChatView } from "./components/Chat/ChatView";
 import { SettingsDialog } from "./components/Settings/SettingsDialog";
+import { ToastContainer } from "./components/Common/ToastContainer";
 import { useSettingsStore, type ThemeMode, type ThinkingLevel } from "./stores/settings-store";
 
 export default function App(): React.ReactElement {
   useTheme();
+  useKeyboardShortcuts();
 
   useEffect(() => {
     const init = async () => {
@@ -53,6 +56,9 @@ export default function App(): React.ReactElement {
         </div>
 
         {isSettingsOpen && <SettingsDialog />}
+
+        {/* Toast notifications overlay */}
+        <ToastContainer />
       </div>
     </Tooltip.Provider>
   );

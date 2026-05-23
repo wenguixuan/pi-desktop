@@ -14,6 +14,8 @@ describe("useUiStore", () => {
       sidebarOpen: true,
       sidebarWidth: 280,
       activePanel: "chat",
+      inputFocusRequest: 0,
+      isSearchingSessions: false,
     });
   });
 
@@ -23,6 +25,8 @@ describe("useUiStore", () => {
       expect(state.sidebarOpen).toBe(true);
       expect(state.sidebarWidth).toBe(280);
       expect(state.activePanel).toBe("chat");
+      expect(state.inputFocusRequest).toBe(0);
+      expect(state.isSearchingSessions).toBe(false);
     });
   });
 
@@ -65,6 +69,42 @@ describe("useUiStore", () => {
     it.each(["chat", "settings", "terminal"] as const)("switches to %s", (panel) => {
       getStore().setActivePanel(panel);
       expect(getStore().activePanel).toBe(panel);
+    });
+  });
+
+  describe("requestInputFocus", () => {
+    it("increments inputFocusRequest", () => {
+      getStore().requestInputFocus();
+      expect(getStore().inputFocusRequest).toBe(1);
+
+      getStore().requestInputFocus();
+      expect(getStore().inputFocusRequest).toBe(2);
+    });
+  });
+
+  describe("toggleSearchSessions", () => {
+    it("toggles isSearchingSessions on", () => {
+      getStore().toggleSearchSessions();
+      expect(getStore().isSearchingSessions).toBe(true);
+    });
+
+    it("toggles isSearchingSessions off", () => {
+      getStore().toggleSearchSessions();
+      getStore().toggleSearchSessions();
+      expect(getStore().isSearchingSessions).toBe(false);
+    });
+  });
+
+  describe("setSearchSessions", () => {
+    it("sets isSearchingSessions to true", () => {
+      getStore().setSearchSessions(true);
+      expect(getStore().isSearchingSessions).toBe(true);
+    });
+
+    it("sets isSearchingSessions to false", () => {
+      getStore().setSearchSessions(true);
+      getStore().setSearchSessions(false);
+      expect(getStore().isSearchingSessions).toBe(false);
     });
   });
 });

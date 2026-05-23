@@ -56,6 +56,15 @@ export function useSessions() {
     }
   }, [setActiveSessionId])
 
+  const renameSession = useCallback(async (path: string, newName: string) => {
+    try {
+      await window.electronAPI.session.renameSession(path, newName)
+      await loadSessions()
+    } catch {
+      // Silently fail
+    }
+  }, [loadSessions])
+
   const deleteSession = useCallback(async (path: string) => {
     try {
       await window.electronAPI.session.deleteSession(path)
@@ -72,6 +81,7 @@ export function useSessions() {
     loadSessions,
     openSession,
     forkSession,
+    renameSession,
     deleteSession,
     setActiveSessionId,
   }

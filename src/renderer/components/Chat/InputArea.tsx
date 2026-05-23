@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useUiStore } from '../../stores/ui-store'
 
 interface InputAreaProps {
   onSend: (text: string) => void
@@ -9,12 +10,21 @@ interface InputAreaProps {
 /**
  * InputArea — text input with send/abort controls.
  *
- * Supports Enter to send (Shift+Enter for newline) and visual feedback
- * while the agent is processing.
+ * Supports Enter or Cmd/Ctrl+Enter to send (Shift+Enter for newline)
+ * and visual feedback while the agent is processing.
+ * Responds to global focus requests from the keyboard shortcut system.
  */
 export function InputArea({ onSend, onAbort, isProcessing }: InputAreaProps): React.ReactElement {
   const [text, setText] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const inputFocusRequest = useUiStore((s) => s.inputFocusRequest)
+
+  /** Respond to global focus requests (e.g., Cmd/Ctrl+K) */
+  useEffect(() => {
+    if (inputFocusRequest > 0 && textareaRef.current) {
+      textareaRef.current.focus()
+    }
+  }, [inputFocusRequest])
 
   const handleSend = useCallback(() => {
     if (!text.trim() || isProcessing) return
@@ -24,7 +34,13 @@ export function InputArea({ onSend, onAbort, isProcessing }: InputAreaProps): Re
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      // Enter (without Shift) to send
+      if (e.key === 'Enter' && !e.shiftKey && !(e.metaKey || e.ctrlKey)) {
+        e.preventDefault()
+        handleSend()
+      }
+      // Cmd/Ctrl + Enter as alternative send
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault()
         handleSend()
       }

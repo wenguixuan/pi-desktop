@@ -55,8 +55,9 @@ describe("session IPC handlers", () => {
     expect(channels).toContain("session:openSession");
     expect(channels).toContain("session:forkSession");
     expect(channels).toContain("session:deleteSession");
+    expect(channels).toContain("session:renameSession");
     expect(channels).toContain("session:getSessionTree");
-    expect(channels).toHaveLength(5);
+    expect(channels).toHaveLength(6);
   });
 
   it("listSessions returns ok with sessions array", async () => {

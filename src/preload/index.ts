@@ -117,6 +117,9 @@ const electronAPI = {
       error?: string;
     }> => ipcRenderer.invoke("session:forkSession", entryId),
 
+    renameSession: (path: string, newName: string): Promise<{ ok: boolean; error?: string }> =>
+      ipcRenderer.invoke("session:renameSession", path, newName),
+
     deleteSession: (path: string): Promise<{ ok: boolean; error?: string }> =>
       ipcRenderer.invoke("session:deleteSession", path),
 

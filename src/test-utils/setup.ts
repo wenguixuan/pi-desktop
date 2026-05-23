@@ -72,6 +72,9 @@ function createMockElectronAPI(): ElectronAPI {
       forkSession: vi
         .fn<ElectronAPI["session"]["forkSession"]>()
         .mockResolvedValue({ ok: true, sessionId: "test-session-1" }),
+      renameSession: vi
+        .fn<ElectronAPI["session"]["renameSession"]>()
+        .mockResolvedValue({ ok: true }),
       deleteSession: vi
         .fn<ElectronAPI["session"]["deleteSession"]>()
         .mockResolvedValue({ ok: true }),

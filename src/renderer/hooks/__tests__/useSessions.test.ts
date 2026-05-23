@@ -155,6 +155,46 @@ describe("useSessions", () => {
     });
   });
 
+  describe("renameSession", () => {
+    it("renames a session via IPC and reloads list", async () => {
+      vi.spyOn(window.electronAPI.session, "renameSession").mockResolvedValue(
+        { ok: true } as never,
+      );
+      vi.spyOn(window.electronAPI.session, "listSessions").mockResolvedValue(
+        { ok: true, sessions: [] } as never,
+      );
+
+      const { result } = renderHook(() => useSessions());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        await result.current.renameSession("/path/to/session", "New Name");
+      });
+
+      // After rename + reload, sessions are empty (mocked to [])
+      expect(result.current.sessions).toEqual([]);
+    });
+
+    it("handles errors silently", async () => {
+      vi.spyOn(window.electronAPI.session, "renameSession").mockRejectedValue(
+        new Error("IPC error"),
+      );
+      vi.spyOn(window.electronAPI.session, "listSessions").mockResolvedValue(
+        { ok: true, sessions: [] } as never,
+      );
+
+      const { result } = renderHook(() => useSessions());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        // Should not throw
+        await result.current.renameSession("/path/to/session", "New Name");
+      });
+    });
+  });
+
   describe("deleteSession", () => {
     it("deletes a session via IPC and reloads list", async () => {
       vi.spyOn(window.electronAPI.session, "deleteSession").mockResolvedValue(

@@ -20,7 +20,7 @@ export default defineConfig({
           build: {
             outDir: path.resolve(__dirname, "dist-electron/main"),
             rollupOptions: {
-              external: ["electron", "@mariozechner/pi-coding-agent"],
+              external: ["electron"],
             },
           },
         },
